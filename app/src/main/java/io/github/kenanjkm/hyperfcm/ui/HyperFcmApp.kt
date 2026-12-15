@@ -670,6 +670,12 @@ private fun SettingsPage(
                     onCheckedChange = { onConfigChange(config.copy(alwaysAlert = it)) }
                 )
                 SwitchPreference(
+                    title = stringResource(R.string.lock_screen_title),
+                    summary = stringResource(R.string.lock_screen_summary),
+                    checked = config.showOnLockScreen,
+                    onCheckedChange = { onConfigChange(config.copy(showOnLockScreen = it)) }
+                )
+                SwitchPreference(
                     title = stringResource(R.string.icebox_title),
                     summary = stringResource(R.string.icebox_summary),
                     checked = config.includeIceBoxDisabledApps,
