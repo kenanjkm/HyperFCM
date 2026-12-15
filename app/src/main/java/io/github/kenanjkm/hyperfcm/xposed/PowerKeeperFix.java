@@ -19,20 +19,14 @@ import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
  * sleep mode controller and the user enabled the option. Wi-Fi/Bluetooth/alarm restrictions of
  * sleep mode stay as they are.
  *
- * GMS DNS block: NetdExecutor.setGmsDnsBlockerState(uid, true) makes dnsproxyd refuse DNS for the
- * GMS UID when PowerKeeper decides Google is unreachable. PowerKeeper 4.2.00 ships the method
- * without a caller; the hook keeps it harmless on builds that do call it.
- *
  * Nothing here keeps the device awake (Doze is untouched).
  */
 public class PowerKeeperFix extends XposedModule {
     private static final String COMMON_ADAPTER = "com.miui.powerkeeper.utils.CommonAdapter";
-    private static final String NETD_EXECUTOR = "com.miui.powerkeeper.utils.NetdExecutor";
 
     public PowerKeeperFix(ClassLoader classLoader) {
         super(classLoader);
         HookInstaller.install("Sleep-mode mobile data", this::hookSleepModeData);
-        HookInstaller.install("GMS DNS block", this::hookGmsDnsBlock);
     }
 
     private void hookSleepModeData() {
@@ -44,20 +38,6 @@ public class PowerKeeperFix extends XposedModule {
                 if (!Boolean.FALSE.equals(param.args[1])
                         || !option(ConfigSchema.KEY_SLEEP_MODE_KEEP_DATA) || !calledBySleepMode()) return;
                 printLog("PowerKeeper sleep mode: mobile data kept on");
-                param.setResult(null);
-            }
-        });
-    }
-
-    // static synchronized void setGmsDnsBlockerState(int uid, boolean block)
-    private void hookGmsDnsBlock() {
-        Class<?> executor = XposedHelpers.findClass(NETD_EXECUTOR, classLoader);
-        Method method = XposedHelpers.findMethodExact(executor, "setGmsDnsBlockerState", int.class, boolean.class);
-        XposedBridge.hookMethod(method, new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) {
-                if (!Boolean.TRUE.equals(param.args[1]) || !option(ConfigSchema.KEY_KEEP_GMS_AWAKE)) return;
-                logOnce("PowerKeeper GMS DNS block skipped");
                 param.setResult(null);
             }
         });

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+
+Fewer switches, same protection.
+
+- "Alert even if HyperOS mutes it" and "Let notification sounds finish" are now one option, "Play every notification sound", and can be set per app. It follows the former; if you only used the latter, turn the new option on.
+- Google Play services are always kept awake; the switch is gone, because push does not work reliably without it.
+- "Critical app protection" is set on the page of each app only. An app without FCM that you protected earlier is listed there too.
+- Removed: waking apps disabled by Ice Box, hiding the launcher icon (a hidden icon comes back when you open the app) and the Google address block hook, which HyperOS 4 never used.
+
 ## 1.4.0
 
 - Notifications of allowed apps sound when they arrive. On Xiaomi builds Android's own sound step is skipped and System UI asks for the sound only after it has drawn the notification. The sound was lost when the app updated the notification silently in the meantime, or when System UI never drew it (for example after a chat bubble of the same app). Part of "Alert even if HyperOS mutes it"; Do Not Disturb, silent mode, silent channels and your own sound switches still apply. The first notification of each channel after a restart still takes the old way.

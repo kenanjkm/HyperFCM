@@ -82,10 +82,10 @@ public class KeepAlertOnUpdate extends XposedModule {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
                 KEEP.remove();
-                if (!isBootComplete || !getBooleanConfig(ConfigSchema.KEY_KEEP_ALERT_ON_UPDATE, false)) return;
+                if (!isBootComplete) return;
                 Object record = param.args[0];
                 boolean isUpdate = Boolean.TRUE.equals(XposedHelpers.getObjectField(record, "isUpdate"));
-                if (AlertUpdateGuard.guardUpdate(true, isUpdate, isUpdate && targetIsAllow(packageOf(record)))) {
+                if (isUpdate && allowedWithOption(packageOf(record), ConfigSchema.KEY_ALWAYS_ALERT)) {
                     KEEP.set(Boolean.TRUE);
                 }
             }

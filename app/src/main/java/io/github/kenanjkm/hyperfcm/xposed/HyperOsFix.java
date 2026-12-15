@@ -228,7 +228,7 @@ public class HyperOsFix extends XposedModule {
         XposedBridge.hookMethod(update, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
-                if (Boolean.TRUE.equals(param.args[0]) && protectGms()) {
+                if (Boolean.TRUE.equals(param.args[0])) {
                     logOnce("Greeze GMS network limit ignored");
                     param.args[0] = false;
                 }
@@ -239,7 +239,7 @@ public class HyperOsFix extends XposedModule {
         XposedBridge.hookMethod(quickFreeze, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
-                if (isGmsAppUid((Integer) param.args[0]) && protectGms()) param.setResult(null);
+                if (isGmsAppUid((Integer) param.args[0])) param.setResult(null);
             }
         });
         // Second layer: the action that takes GMS off the allow list and quick-freezes it ~10 s
@@ -250,10 +250,8 @@ public class HyperOsFix extends XposedModule {
                 XposedBridge.hookMethod(method, new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
-                        if (protectGms()) {
-                            logOnce("Greeze GMS limit action skipped");
-                            param.setResult(null);
-                        }
+                        logOnce("Greeze GMS limit action skipped");
+                        param.setResult(null);
                     }
                 });
             }
@@ -307,16 +305,14 @@ public class HyperOsFix extends XposedModule {
         return greeze;
     }
 
-    private boolean protectGms() {
-        return getBooleanConfig(ConfigSchema.KEY_KEEP_GMS_AWAKE, true);
-    }
-
     private boolean keepUnfrozen(int uid) {
         if (uid < 10000) return false;
+        // Not gated by isBootComplete, so a failed first load is retried from here (with back-off).
+        if (!isConfigurationReady()) checkUserDeviceUnlockAndUpdateConfig();
         if (isProtectedUid(uid)) return true;
         String windowPackage = DeliveryWindow.packageFor(uid);
         if (windowPackage != null && isDeliveryTargetAllowed(windowPackage)) return true;
-        return isGmsAppUid(uid) && protectGms();
+        return isGmsAppUid(uid);
     }
 
     private static boolean inWindow(int uid, String packageName) {

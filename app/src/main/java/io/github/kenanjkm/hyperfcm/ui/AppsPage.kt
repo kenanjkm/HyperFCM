@@ -92,7 +92,7 @@ internal fun AppsPage(
         actions = {
             IconButton(
                 onClick = {
-                    onConfigChange(config.copy(allowedPackages = allowed + apps.map(InstalledApp::packageName)))
+                    onConfigChange(config.copy(allowedPackages = allowed + apps.filter(InstalledApp::hasFcm).map(InstalledApp::packageName)))
                 },
                 enabled = apps.isNotEmpty()
             ) {

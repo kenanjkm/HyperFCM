@@ -15,13 +15,13 @@ public class ConfigCodecTest {
     @Test public void parsesApplicationsTimestampAndExplicitOptions() throws Exception {
         ConfigSnapshot snapshot = parse("{\"allowList\":[\"com.example.first\",\"com.example.second\"],"
                 + "\"revision\":1791444000000,\"disableAutoCleanNotification\":true,"
-                + "\"includeIceBoxDisableApp\":true,\"keepGmsAwake\":false,"
+                + "\"xiaomiReplyBox\":true,\"autoAllowNewApps\":false,"
                 + "\"greezeGlobalPolicy\":true,\"sleepModeKeepMobileData\":true}");
         assertEquals(Set.of("com.example.first", "com.example.second"), snapshot.allowList);
         assertEquals(1791444000000L, snapshot.revision);
         assertTrue(snapshot.options.get("disableAutoCleanNotification"));
-        assertTrue(snapshot.options.get("includeIceBoxDisableApp"));
-        assertFalse(snapshot.options.get("keepGmsAwake"));
+        assertTrue(snapshot.options.get("xiaomiReplyBox"));
+        assertFalse(snapshot.options.get("autoAllowNewApps"));
         assertTrue(snapshot.options.get("greezeGlobalPolicy"));
         assertTrue(snapshot.options.get("sleepModeKeepMobileData"));
     }
@@ -35,12 +35,11 @@ public class ConfigCodecTest {
     @Test public void omittedKeysReachSnapshotDefaults() throws Exception {
         ConfigSnapshot snapshot = parse("{\"allowList\":[]}");
         assertEquals(0, snapshot.revision);
-        assertTrue(snapshot.options.get("keepGmsAwake"));
         assertTrue(snapshot.options.get("autoAllowNewApps"));
         assertFalse(snapshot.options.get("greezeGlobalPolicy"));
         assertFalse(snapshot.options.get("sleepModeKeepMobileData"));
         assertFalse(snapshot.options.get("disableAutoCleanNotification"));
-        assertFalse(snapshot.options.get("includeIceBoxDisableApp"));
+        assertFalse(snapshot.options.get("xiaomiReplyBox"));
     }
 
     @Test public void unknownKeysAreIgnored() throws Exception {

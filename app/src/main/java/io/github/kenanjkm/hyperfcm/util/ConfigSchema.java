@@ -7,17 +7,15 @@ public final class ConfigSchema {
     private ConfigSchema() {}
     /** Keep an app's notifications when the system force-stops it. */
     public static final String KEY_DISABLE_AUTO_CLEAN_NOTIFICATION = "disableAutoCleanNotification";
-    public static final String KEY_INCLUDE_ICEBOX_DISABLED_APP = "includeIceBoxDisableApp";
-    /** Keep Google Play services out of the Greeze freezer and its network limit (needed for FCM). */
-    public static final String KEY_KEEP_GMS_AWAKE = "keepGmsAwake";
     public static final String KEY_AUTO_ALLOW_NEW_APPS = "autoAllowNewApps";
     /** Keep mobile data on while PowerKeeper sleep mode is active (rest of sleep mode unchanged). */
     public static final String KEY_SLEEP_MODE_KEEP_DATA = "sleepModeKeepMobileData";
     /** Run the Greeze freezer with its international (global ROM) policy instead of the CN one. Needs a reboot. */
     public static final String KEY_GREEZE_GLOBAL_POLICY = "greezeGlobalPolicy";
-    /** Let a short notification sound or vibration finish when the app updates that notification. */
-    public static final String KEY_KEEP_ALERT_ON_UPDATE = "keepAlertOnUpdate";
-    /** Allowed apps alert even when locked and hidden on the lock screen, or folded as unimportant. */
+    /**
+     * No alert of an allowed app is lost or cut off: not when locked and hidden on the lock screen, folded as
+     * unimportant, not drawn by SystemUI, or updated while it sounds.
+     */
     public static final String KEY_ALWAYS_ALERT = "alwaysAlert";
     /** Channels of allowed apps the user never set are shown on the lock screen (China ROM hides them). */
     public static final String KEY_SHOW_ON_LOCK_SCREEN = "showOnLockScreen";
@@ -34,13 +32,12 @@ public final class ConfigSchema {
      */
     public static final String KEY_APP_OPTIONS = "appOptions";
     /** Keys of earlier schema versions; removed from the store when it is next written. */
-    public static final List<String> RETIRED_KEYS = List.of();
+    public static final List<String> RETIRED_KEYS = List.of(
+            "includeIceBoxDisableApp", "keepGmsAwake", "keepAlertOnUpdate");
     public static final List<String> OPTIONS = List.of(KEY_DISABLE_AUTO_CLEAN_NOTIFICATION,
-            KEY_INCLUDE_ICEBOX_DISABLED_APP, KEY_KEEP_GMS_AWAKE, KEY_AUTO_ALLOW_NEW_APPS,
-            KEY_SLEEP_MODE_KEEP_DATA, KEY_GREEZE_GLOBAL_POLICY, KEY_KEEP_ALERT_ON_UPDATE,
-            KEY_ALWAYS_ALERT, KEY_SHOW_ON_LOCK_SCREEN, KEY_POP_UP,
-            KEY_REPLY_BOX);
+            KEY_AUTO_ALLOW_NEW_APPS, KEY_SLEEP_MODE_KEEP_DATA, KEY_GREEZE_GLOBAL_POLICY,
+            KEY_ALWAYS_ALERT, KEY_SHOW_ON_LOCK_SCREEN, KEY_POP_UP, KEY_REPLY_BOX);
     public static boolean defaultValue(String key) {
-        return KEY_KEEP_GMS_AWAKE.equals(key) || KEY_AUTO_ALLOW_NEW_APPS.equals(key);
+        return KEY_AUTO_ALLOW_NEW_APPS.equals(key);
     }
 }

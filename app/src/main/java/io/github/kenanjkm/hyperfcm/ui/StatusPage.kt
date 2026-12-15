@@ -63,7 +63,6 @@ internal fun StatusPage(
     apps: List<InstalledApp>,
     versionName: String,
     onOpenApps: () -> Unit,
-    onOpenSettings: () -> Unit,
     onOpenHooks: () -> Unit,
     onRefreshStatus: () -> Unit,
     onLeaveSafeMode: () -> Unit,
@@ -153,13 +152,6 @@ internal fun StatusPage(
                     title = stringResource(R.string.hooks_title),
                     endActions = { ValueText(stringResource(R.string.hooks_count, current.okCount, current.hooks.size)) },
                     onClick = onOpenHooks
-                )
-                ArrowPreference(
-                    title = stringResource(R.string.google_services),
-                    endActions = {
-                        ValueText(stringResource(if (state.config.keepGmsAwake) R.string.kept_awake else R.string.not_kept_awake))
-                    },
-                    onClick = onOpenSettings
                 )
             }
         }
@@ -344,7 +336,6 @@ private fun hookTitle(name: String): String = when (name) {
     "Local notification" -> R.string.hook_local_notification
     "Memory killer" -> R.string.hook_memory_killer
     "Sleep-mode mobile data" -> R.string.hook_sleep_data
-    "GMS DNS block" -> R.string.hook_gms_dns
     "Always alert (SystemUI)" -> R.string.hook_always_alert
     "Sound defaults (SystemUI)" -> R.string.hook_sound_defaults
     "Lock screen default (SystemUI)" -> R.string.hook_lock_screen

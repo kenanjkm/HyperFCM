@@ -27,10 +27,10 @@ auto-start. HyperFCM fixes both for the apps you choose.
   the background. This costs battery.
 - **Keep notifications** (optional). Notifications of an allowed app survive when the system stops
   the app, for example after clearing recents.
-- **Notification sounds play to the end** (optional). When an allowed app updates a notification
-  right after it alerted, its sound and vibration are no longer cut off. Calls and alarms still stop.
-- **Alert even if HyperOS mutes it** (optional, per app). Allowed apps make their sound even when hidden
-  on the lock screen or filed as unimportant. Do Not Disturb, silent and vibrate mode still apply.
+- **Play every notification sound** (optional, per app). HyperOS drops the sound of a notification that the
+  app updates right away, that is hidden on the lock screen or that is filed as unimportant, and cuts it off
+  when the app updates the notification. Allowed apps sound when the notification arrives, to the end. Do Not
+  Disturb, silent and vibrate mode and anything you muted yourself still apply. Calls and alarms still stop.
 - **Show on the lock screen** (optional, per app). The China ROM hides notifications there for apps
   outside Xiaomi's list. Channels you never set are shown; anything you hid yourself stays hidden.
 - **Pop up on the screen** (optional, per app). The China ROM shows notifications over the screen, and
