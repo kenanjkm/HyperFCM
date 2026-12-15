@@ -3,7 +3,9 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 android {
     namespace = "io.github.kenanjkm.hyperfcm"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "io.github.kenanjkm.hyperfcm"
