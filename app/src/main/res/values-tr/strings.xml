@@ -131,8 +131,8 @@
     <string name="app_wake_title">Push ile uyandır</string>
     <string name="lock_screen_app_summary">Kendi gizlediğiniz kanallar gizli kalır</string>
     <string name="always_alert_app_summary">Kendi susturduğunuz kanallar sessiz kalır</string>
-    <string name="protect_app_title">Dondurma ve kapatma</string>
-    <string name="protect_app_summary">Daha fazla pil harcar</string>
+    <string name="protect_app_title">Arka planda açık tut</string>
+    <string name="protect_app_summary">HyperOS dondurmaz ve kapatmaz; daha fazla pil harcar</string>
     <string name="system_notification_settings">Sistem bildirim ayarları</string>
     <string name="toast_settings_failed">Ayarlar açılamadı</string>
     <string name="defaults_group">İzinli uygulamalar için varsayılan</string>
