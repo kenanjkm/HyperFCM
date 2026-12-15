@@ -24,7 +24,7 @@ import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
  *
  * PostNotificationRunnable#postNotification calls buzzBeepBlinkLocked on stock Android; on a Xiaomi
  * build that branch is skipped and SystemUI asks for the alert after it has drawn the notification,
- * 0.2-0.3 s later or never. The request only carries the key, so system_server judges whatever the
+ * which is later or never. The request only carries the key, so system_server judges whatever the
  * notification is by then. The sound is lost when the app re-posted it on a silent channel or
  * removed it, or when SystemUI never draws it (e.g. a group summary that belongs to a chat bubble).
  *
