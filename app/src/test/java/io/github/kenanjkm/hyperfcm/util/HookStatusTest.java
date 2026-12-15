@@ -79,4 +79,21 @@ public class HookStatusTest {
         assertNull(HookStatus.fileFor("../evil"));
         assertNull(HookStatus.fileFor(null));
     }
+
+    @Test public void pushesAreCountedPerAppAndOnlyReportedBySystemServer() {
+        HookStatus.recordPush("push.one"); HookStatus.recordPush("push.two"); HookStatus.recordPush("push.two");
+        HookStatus.recordPush(null);
+        HookStatus.Snapshot s = new HookStatus.Snapshot(HookStatus.toJson(HookStatus.SOURCE_SYSTEM, 10, 4));
+        assertEquals(io.github.kenanjkm.hyperfcm.BuildConfig.VERSION_NAME, s.version);
+        assertEquals(2, s.pushes.size());
+        for (HookStatus.Push push : s.pushes) assertEquals(push.packageName.equals("push.two") ? 2 : 1, push.count);
+        assertTrue(s.pushes.get(0).last >= s.pushes.get(1).last);
+        assertTrue(new HookStatus.Snapshot(HookStatus.toJson(HookStatus.SOURCE_SYSTEMUI, 10, 4)).pushes.isEmpty());
+    }
+
+    @Test public void reportsOfOlderVersionsHaveNoVersionAndNoPushes() {
+        HookStatus.Snapshot s = new HookStatus.Snapshot(new JSONObject());
+        assertEquals("", s.version);
+        assertTrue(s.pushes.isEmpty());
+    }
 }

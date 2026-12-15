@@ -22,16 +22,22 @@ public final class ConfigEdits {
             if (!before.allowList.contains(name)) allowed.add(name);
         }
         result.put("allowList", new JSONArray(new TreeSet<>(allowed)));
-        Set<String> guarded = new HashSet<>(latest.protectedApps);
-        for (String name : before.protectedApps) if (!after.protectedApps.contains(name)) guarded.remove(name);
-        for (String name : after.protectedApps) if (!before.protectedApps.contains(name)) guarded.add(name);
-        result.put(ConfigSchema.KEY_PROTECTED_APPS, new JSONArray(new TreeSet<>(guarded)));
+        result.put(ConfigSchema.KEY_PROTECTED_APPS,
+                mergeSet(latest.protectedApps, before.protectedApps, after.protectedApps));
+        result.put(ConfigSchema.KEY_APP_OPTIONS,
+                mergeSet(latest.appOptions, before.appOptions, after.appOptions));
         removeRetiredOptions(result);
         for (String key : ConfigSchema.OPTIONS) {
             if (!before.options.get(key).equals(after.options.get(key))) result.put(key, after.options.get(key));
         }
         result.remove("bootstrapDefaults");
         return result;
+    }
+    private static JSONArray mergeSet(Set<String> latest, Set<String> before, Set<String> after) {
+        Set<String> merged = new HashSet<>(latest);
+        for (String name : before) if (!after.contains(name)) merged.remove(name);
+        for (String name : after) if (!before.contains(name)) merged.add(name);
+        return new JSONArray(new TreeSet<>(merged));
     }
     static void removeRetiredOptions(JSONObject json) {
         for (String key : ConfigSchema.RETIRED_KEYS) json.remove(key);

@@ -69,7 +69,6 @@ public class SystemUiAlert extends XposedModule {
         XposedBridge.hookMethod(buzz, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                if (!getBooleanConfig(ConfigSchema.KEY_ALWAYS_ALERT, false)) return;
                 Object entry = param.args[0];
                 Object sbn = sbnField.get(entry);
                 if (!(sbn instanceof android.service.notification.StatusBarNotification)) return;
@@ -81,8 +80,8 @@ public class SystemUiAlert extends XposedModule {
                 Object keyguardController = keyguard.get(param.thisObject);
                 Object settingsManager = settings.get(param.thisObject);
                 boolean override = AlwaysAlertPolicy.override(true,
-                        targetIsAllow(status.getPackageName())
-                                || targetIsAllow((String) targetPackage.get(sbn)),
+                        allowedWithOption(status.getPackageName(), ConfigSchema.KEY_ALWAYS_ALERT)
+                                || allowedWithOption((String) targetPackage.get(sbn), ConfigSchema.KEY_ALWAYS_ALERT),
                         appAllowsAlert,
                         settingsManager != null && mirrorDnd.getBoolean(settingsManager),
                         folded.getBoolean(sbn),
@@ -138,11 +137,10 @@ public class SystemUiAlert extends XposedModule {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 if (Boolean.TRUE.equals(param.getResult())) return;
-                if (!getBooleanConfig(option, false)) return;
                 android.content.Context context = (android.content.Context) param.args[0];
                 String pkg = (String) param.args[1];
                 String channel = (String) param.args[2];
-                if (context == null || pkg == null || !targetIsAllow(pkg)) return;
+                if (context == null || pkg == null || !allowedWithOption(pkg, option)) return;
                 android.content.SharedPreferences prefs =
                         context.getSharedPreferences(MiuiSoundDefaults.PREFS, 4);
                 boolean result = MiuiSoundDefaults.allow(true, true, false,

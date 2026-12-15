@@ -50,6 +50,7 @@ public class ConfigProvider extends ContentProvider {
                 data.addRow(new Object[]{key, snapshot.options.get(key) ? "1" : "0"});
             for (String name : snapshot.allowList) data.addRow(new Object[]{"allowList", name});
             for (String name : snapshot.protectedApps) data.addRow(new Object[]{ConfigSchema.KEY_PROTECTED_APPS, name});
+            for (String entry : snapshot.appOptions) data.addRow(new Object[]{ConfigSchema.KEY_APP_OPTIONS, entry});
         } catch (Exception error) { android.util.Log.w("HyperFCM", "Config file unavailable", error); }
         return data;
     }

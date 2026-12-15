@@ -24,6 +24,10 @@ public final class ConfigSchema {
     public static final String KEY_INSTALL_EVENTS = "installEvents";
     /** Packages the user chose to keep out of the freezer and the memory killer (costs battery). */
     public static final String KEY_PROTECTED_APPS = "protectedApps";
+    /** Per-app choices for {@link #PER_APP_OPTIONS}, encoded by {@link AppOptions}. */
+    public static final String KEY_APP_OPTIONS = "appOptions";
+    /** Options an app can override; the switch in {@link #OPTIONS} is the default for the others. */
+    public static final List<String> PER_APP_OPTIONS = List.of(KEY_ALWAYS_ALERT, KEY_SHOW_ON_LOCK_SCREEN);
     /** Keys of earlier schema versions; removed from the store when it is next written. */
     public static final List<String> RETIRED_KEYS = List.of();
     public static final List<String> OPTIONS = List.of(KEY_DISABLE_AUTO_CLEAN_NOTIFICATION,

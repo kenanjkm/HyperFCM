@@ -269,6 +269,13 @@ public abstract class XposedModule {
                 || snapshot != null && snapshot.allowList.contains(packageName));
     }
 
+    /** True when the app is allowed and a per-app option is on for it. */
+    protected boolean allowedWithOption(String packageName, String option) {
+        if (!targetIsAllow(packageName)) return false;
+        ConfigSnapshot snapshot = config;
+        return snapshot != null && snapshot.appOption(option, packageName);
+    }
+
     protected boolean getBooleanConfig(String key, boolean defaultValue) {
         ConfigSnapshot snapshot = config;
         if (snapshot == null) {
@@ -338,6 +345,7 @@ public abstract class XposedModule {
             }
             Set<String> allowListTmp = new HashSet<>();
             Set<String> protectedTmp = new HashSet<>();
+            Set<String> appOptionsTmp = new HashSet<>();
             boolean init = false;
             long revision = 0;
             HashMap<String, Object> values = new HashMap<>();
@@ -347,6 +355,7 @@ public abstract class XposedModule {
                 String value = cursor.getString(cursor.getColumnIndex("value"));
                 if ("allowList".equals(key)) allowListTmp.add(value);
                 else if (ConfigSchema.KEY_PROTECTED_APPS.equals(key)) protectedTmp.add(value);
+                else if (ConfigSchema.KEY_APP_OPTIONS.equals(key)) appOptionsTmp.add(value);
                 else if ("revision".equals(key)) revision = Long.parseLong(value);
                 else if ("init".equals(key)) init = "1".equals(value);
                 else if (ConfigSchema.OPTIONS.contains(key))
@@ -355,6 +364,7 @@ public abstract class XposedModule {
             if (!init) throw new IllegalStateException("provider not initialized");
             values.put("allowList", allowListTmp);
             values.put(ConfigSchema.KEY_PROTECTED_APPS, protectedTmp);
+            values.put(ConfigSchema.KEY_APP_OPTIONS, appOptionsTmp);
             values.put("revision", revision);
             ConfigSnapshot snapshot = new ConfigSnapshot(values);
             if (config == null || snapshot.revision >= config.revision) config = snapshot;

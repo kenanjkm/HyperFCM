@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- New interface. The status page answers one question first: are notifications arriving? If not, it names the problem and offers the next step.
+- Push counter: the status and app pages show how many pushes each allowed app received since the phone started, and when the last one came. It is kept in memory and only counts pushes that arrive anyway; it wakes nothing.
+- Per-app choices: tap an app to set the lock screen, the sound and the background protection for that app alone. The switches in Settings are now the default for apps without their own choice, so nothing changes after the update.
+- A diagnostic report can be shared as text. It contains no app names.
+- The app says so when a restart is needed to activate an installed update.
+
 ## 1.0.6
 
 - New option "Show allowed apps on the lock screen" (off by default): on the China ROM, System UI hides the notifications of apps outside Xiaomi's whitelist on the lock screen, for every channel you never set (this is why Telegram forks, Claude or Instagram did not appear there). For allowed apps an unset switch now counts as on, also for channels the app creates later; an app or channel you hid yourself stays hidden. Needs System UI in the LSPosed scope and a reboot.
