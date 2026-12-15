@@ -145,4 +145,7 @@
     <string name="pop_up_summary">Pull the pop-up down to open the app in a floating window</string>
     <string name="hook_pop_up">Pop-up notification</string>
     <string name="hook_floating_window">Floating window</string>
+    <string name="reply_box_title">Xiaomi reply box</string>
+    <string name="reply_box_summary">For replies inside notifications of all apps</string>
+    <string name="hook_reply_box">Reply box</string>
 </resources>

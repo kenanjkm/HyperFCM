@@ -144,4 +144,7 @@
     <string name="pop_up_summary">Bildirimi aşağı çekince uygulama yüzen pencerede açılır</string>
     <string name="hook_pop_up">Açılır bildirim</string>
     <string name="hook_floating_window">Yüzen pencere</string>
+    <string name="reply_box_title">Xiaomi yanıt kutusu</string>
+    <string name="reply_box_summary">Tüm uygulamaların bildirimlerinden yanıt yazarken</string>
+    <string name="hook_reply_box">Yanıt kutusu</string>
 </resources>

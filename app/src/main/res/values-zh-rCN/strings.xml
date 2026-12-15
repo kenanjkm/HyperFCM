@@ -144,4 +144,7 @@
     <string name="pop_up_summary">下拉悬浮通知可用小窗打开应用</string>
     <string name="hook_pop_up">悬浮通知</string>
     <string name="hook_floating_window">小窗</string>
+    <string name="reply_box_title">小米回复框</string>
+    <string name="reply_box_summary">用于在所有应用的通知中直接回复</string>
+    <string name="hook_reply_box">回复框</string>
 </resources>

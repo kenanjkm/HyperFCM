@@ -15,6 +15,7 @@ import io.github.kenanjkm.hyperfcm.xposed.KeepAlertOnUpdate;
 import io.github.kenanjkm.hyperfcm.xposed.KeepNotification;
 import io.github.kenanjkm.hyperfcm.xposed.NewAppInstallReceiver;
 import io.github.kenanjkm.hyperfcm.xposed.PowerKeeperFix;
+import io.github.kenanjkm.hyperfcm.xposed.ReplyBox;
 import io.github.kenanjkm.hyperfcm.xposed.SystemUiAlert;
 import io.github.kenanjkm.hyperfcm.xposed.XposedModule;
 
@@ -65,6 +66,7 @@ public class XposedMain extends io.github.libxposed.api.XposedModule {
                 return;
             }
             new SystemUiAlert(param.getClassLoader());
+            new ReplyBox(param.getClassLoader());
             attachApplicationContext();
             return;
         }

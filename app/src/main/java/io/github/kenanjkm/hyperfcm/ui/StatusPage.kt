@@ -349,5 +349,6 @@ private fun hookTitle(name: String): String = when (name) {
     "Lock screen default (SystemUI)" -> R.string.hook_lock_screen
     "Pop-up default (SystemUI)" -> R.string.hook_pop_up
     "Floating window (SystemUI)" -> R.string.hook_floating_window
+    "Reply box (SystemUI)" -> R.string.hook_reply_box
     else -> null
 }?.let { stringResource(it) } ?: name

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- New option "Xiaomi reply box", off by default: replying inside a notification uses HyperOS's own reply box for every app, also with the Android notification style. It can stay on together with the same option of XApps (XNotify); a box that is already Xiaomi's is left alone.
+
 ## 1.2.0
 
 - New option "Pop up on the screen", per app or as a default, off by default. On the China ROM only apps on Xiaomi's lists may show a notification over the screen, and only they open in a floating window when you pull that notification down. Allowed apps now can do both. An app or channel whose pop-up you turned off stays off.

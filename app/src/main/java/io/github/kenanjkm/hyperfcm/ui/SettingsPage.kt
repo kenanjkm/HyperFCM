@@ -65,6 +65,12 @@ internal fun SettingsPage(
             SmallTitle(stringResource(R.string.notifications_group))
             Card(modifier = CardModifier) {
                 SwitchPreference(
+                    title = stringResource(R.string.reply_box_title),
+                    summary = stringResource(R.string.reply_box_summary),
+                    checked = config.xiaomiReplyBox,
+                    onCheckedChange = { onConfigChange(config.copy(xiaomiReplyBox = it)) }
+                )
+                SwitchPreference(
                     title = stringResource(R.string.keep_notif_title),
                     summary = stringResource(R.string.keep_notif_summary),
                     checked = config.disableAutoCleanNotification,

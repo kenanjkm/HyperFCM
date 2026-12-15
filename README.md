@@ -35,6 +35,7 @@ auto-start. HyperFCM fixes both for the apps you choose.
   outside Xiaomi's list. Channels you never set are shown; anything you hid yourself stays hidden.
 - **Pop up on the screen** (optional, per app). The China ROM shows notifications over the screen, and
   opens them in a floating window, only for apps on Xiaomi's lists. Allowed apps can do both.
+- **Xiaomi reply box** (optional). Replies inside notifications use HyperOS's own reply box for every app.
 - **Status page.** Says whether notifications are arriving, how many pushes each app received since the
   phone started, and which hook fails if one does. You get one notification if a hook fails after a
   system update.
@@ -64,7 +65,7 @@ policy let more apps run in the background.
 1. Download the APK from [Releases](../../releases) and install it.
 2. In LSPosed, enable HyperFCM. Keep the recommended scope: **System Framework**,
    **Battery and performance** (`com.miui.powerkeeper`) and **System UI** (`com.android.systemui`,
-   only needed for the lock-screen, pop-up and sound options).
+   only needed for the lock-screen, pop-up, sound and reply box options).
 3. Reboot.
 4. Open HyperFCM. The status page should say "Ready" or "Notifications are arriving".
 5. On the Apps page, allow the apps that should be woken by push.
