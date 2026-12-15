@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Notifications of allowed apps sound when they arrive. On Xiaomi builds Android's own sound step is skipped and System UI asks for the sound only after it has drawn the notification, 0.2-0.3 s later. The sound was lost when the app updated the notification silently or removed it in that time, or when System UI never drew it (for example after a chat bubble of the same app). Part of "Alert even if HyperOS mutes it"; Do Not Disturb, silent mode, silent channels and your own sound switches still apply. The first notification of each channel after a restart still takes the old way.
+
 ## 1.3.1
 
 - Xiaomi reply box: the action buttons no longer show through the box while you type.

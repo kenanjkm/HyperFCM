@@ -110,6 +110,7 @@
     <string name="hook_broadcast_dispatch">Push to stopped apps</string>
     <string name="hook_keep_notifications">Keeping notifications</string>
     <string name="hook_keep_alert">Uncut notification sound</string>
+    <string name="hook_arrival_alert">Sound on arrival</string>
     <string name="hook_install_receiver">New app detection</string>
     <string name="hook_greeze_policy">Freezer policy</string>
     <string name="hook_auto_start">App start on push</string>

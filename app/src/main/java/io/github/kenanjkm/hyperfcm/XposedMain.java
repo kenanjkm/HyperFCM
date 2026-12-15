@@ -8,6 +8,7 @@ import io.github.kenanjkm.hyperfcm.libxposed.XposedBridge;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedHelpers;
 import io.github.kenanjkm.hyperfcm.util.BootGuard;
 import io.github.kenanjkm.hyperfcm.util.HookStatus;
+import io.github.kenanjkm.hyperfcm.xposed.AlertOnArrival;
 import io.github.kenanjkm.hyperfcm.xposed.BroadcastFix;
 import io.github.kenanjkm.hyperfcm.xposed.HookInstaller;
 import io.github.kenanjkm.hyperfcm.xposed.HyperOsFix;
@@ -43,6 +44,7 @@ public class XposedMain extends io.github.libxposed.api.XposedModule {
             new BroadcastFix(classLoader);
             new KeepNotification(classLoader);
             new KeepAlertOnUpdate(classLoader);
+            new AlertOnArrival(classLoader);
             HookInstaller.install("Install receiver", () -> new NewAppInstallReceiver(classLoader));
             if (XposedHelpers.findClassIfExists("com.miui.server.greeze.GreezeManagerService", classLoader) == null) {
                 HookStatus.record("HyperOS", false, "Greeze not found: this ROM is not HyperOS");

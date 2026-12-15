@@ -109,6 +109,7 @@
     <string name="hook_broadcast_dispatch">向已停止的应用推送</string>
     <string name="hook_keep_notifications">保留通知</string>
     <string name="hook_keep_alert">提示音完整播放</string>
+    <string name="hook_arrival_alert">通知到达即响铃</string>
     <string name="hook_install_receiver">检测新应用</string>
     <string name="hook_greeze_policy">冻结策略</string>
     <string name="hook_auto_start">推送启动应用</string>

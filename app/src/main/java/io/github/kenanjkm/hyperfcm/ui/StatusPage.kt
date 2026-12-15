@@ -332,6 +332,7 @@ private fun hookTitle(name: String): String = when (name) {
     "Broadcast dispatch" -> R.string.hook_broadcast_dispatch
     "Keep notifications" -> R.string.hook_keep_notifications
     "Keep alert on update" -> R.string.hook_keep_alert
+    "Alert on arrival" -> R.string.hook_arrival_alert
     "Install receiver" -> R.string.hook_install_receiver
     "Greeze global policy" -> R.string.hook_greeze_policy
     "Auto-start" -> R.string.hook_auto_start
