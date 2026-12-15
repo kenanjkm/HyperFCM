@@ -140,4 +140,8 @@
     <string name="connection_group">Bağlantı</string>
     <string name="advanced_title">Gelişmiş</string>
     <string name="advanced_summary">Dondurucu, Ice Box, simge, araçlar</string>
+    <string name="pop_up_title">Ekranda açılır bildirim</string>
+    <string name="pop_up_summary">Bildirimi aşağı çekince uygulama yüzen pencerede açılır</string>
+    <string name="hook_pop_up">Açılır bildirim</string>
+    <string name="hook_floating_window">Yüzen pencere</string>
 </resources>

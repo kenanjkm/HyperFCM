@@ -65,6 +65,7 @@ data class ModuleConfig(
     val keepAlertOnUpdate: Boolean = defaultValue(KEY_KEEP_ALERT_ON_UPDATE),
     val alwaysAlert: Boolean = defaultValue(KEY_ALWAYS_ALERT),
     val showOnLockScreen: Boolean = defaultValue(KEY_SHOW_ON_LOCK_SCREEN),
+    val popUp: Boolean = defaultValue(KEY_POP_UP),
     val includeIceBoxDisabledApps: Boolean = false,
     val keepGmsAwake: Boolean = defaultValue(KEY_KEEP_GMS_AWAKE),
     val autoAllowNewApps: Boolean = defaultValue(KEY_AUTO_ALLOW_NEW_APPS),
@@ -79,6 +80,7 @@ data class ModuleConfig(
         AppOptions.choice(appOptions, option, packageName) ?: when (option) {
             KEY_ALWAYS_ALERT -> alwaysAlert
             KEY_SHOW_ON_LOCK_SCREEN -> showOnLockScreen
+            KEY_POP_UP -> popUp
             else -> false
         }
 
@@ -494,6 +496,7 @@ class MainActivity : ComponentActivity() {
         keepAlertOnUpdate = snapshot.options.getValue(KEY_KEEP_ALERT_ON_UPDATE),
         alwaysAlert = snapshot.options.getValue(KEY_ALWAYS_ALERT),
         showOnLockScreen = snapshot.options.getValue(KEY_SHOW_ON_LOCK_SCREEN),
+        popUp = snapshot.options.getValue(KEY_POP_UP),
         includeIceBoxDisabledApps = snapshot.options.getValue(KEY_INCLUDE_ICEBOX_DISABLED_APP),
         keepGmsAwake = snapshot.options.getValue(KEY_KEEP_GMS_AWAKE),
         autoAllowNewApps = snapshot.options.getValue(KEY_AUTO_ALLOW_NEW_APPS),
@@ -616,6 +619,7 @@ class MainActivity : ComponentActivity() {
         .put(KEY_KEEP_ALERT_ON_UPDATE, keepAlertOnUpdate)
         .put(KEY_ALWAYS_ALERT, alwaysAlert)
         .put(KEY_SHOW_ON_LOCK_SCREEN, showOnLockScreen)
+        .put(KEY_POP_UP, popUp)
         .put(KEY_INCLUDE_ICEBOX_DISABLED_APP, includeIceBoxDisabledApps)
         .put(KEY_KEEP_GMS_AWAKE, keepGmsAwake)
 

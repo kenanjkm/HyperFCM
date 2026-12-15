@@ -141,4 +141,8 @@
     <string name="connection_group">Connection</string>
     <string name="advanced_title">Advanced</string>
     <string name="advanced_summary">Freezer, Ice Box, icon, tools</string>
+    <string name="pop_up_title">Pop up on the screen</string>
+    <string name="pop_up_summary">Pull the pop-up down to open the app in a floating window</string>
+    <string name="hook_pop_up">Pop-up notification</string>
+    <string name="hook_floating_window">Floating window</string>
 </resources>

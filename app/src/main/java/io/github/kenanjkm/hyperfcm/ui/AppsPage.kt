@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -214,6 +215,7 @@ private fun AppSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AppIcon(shown, 52)
+                Spacer(Modifier.width(12.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(shown.label, style = MiuixTheme.textStyles.title4, fontWeight = FontWeight.SemiBold)
                     Text(
@@ -237,6 +239,13 @@ private fun AppSheet(
                     onCheckedChange = {
                         onConfigChange(config.withAppOption(ConfigSchema.KEY_SHOW_ON_LOCK_SCREEN, name, it))
                     }
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.pop_up_title),
+                    summary = stringResource(R.string.pop_up_summary),
+                    checked = isAllowed && config.appOption(ConfigSchema.KEY_POP_UP, name),
+                    enabled = isAllowed,
+                    onCheckedChange = { onConfigChange(config.withAppOption(ConfigSchema.KEY_POP_UP, name, it)) }
                 )
                 SwitchPreference(
                     title = stringResource(R.string.always_alert_title),
@@ -272,7 +281,7 @@ internal fun AppIcon(app: InstalledApp, sizeDp: Int) {
     Image(
         bitmap = remember(app.icon) { app.icon.asImageBitmap() },
         contentDescription = null,
-        modifier = Modifier.padding(end = 12.dp).size(sizeDp.dp).clip(RoundedCornerShape((sizeDp / 4).dp))
+        modifier = Modifier.padding(end = 4.dp).size(sizeDp.dp).clip(RoundedCornerShape((sizeDp / 4).dp))
     )
 }
 

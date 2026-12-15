@@ -48,6 +48,12 @@ internal fun SettingsPage(
                     onCheckedChange = { onConfigChange(config.copy(showOnLockScreen = it)) }
                 )
                 SwitchPreference(
+                    title = stringResource(R.string.pop_up_title),
+                    summary = stringResource(R.string.pop_up_summary),
+                    checked = config.popUp,
+                    onCheckedChange = { onConfigChange(config.copy(popUp = it)) }
+                )
+                SwitchPreference(
                     title = stringResource(R.string.always_alert_title),
                     summary = stringResource(R.string.always_alert_summary),
                     checked = config.alwaysAlert,

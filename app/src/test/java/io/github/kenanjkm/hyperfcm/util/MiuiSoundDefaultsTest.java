@@ -45,4 +45,13 @@ public class MiuiSoundDefaultsTest {
         assertTrue(ConfigSchema.OPTIONS.contains(ConfigSchema.KEY_SHOW_ON_LOCK_SCREEN));
         assertFalse(ConfigSchema.defaultValue(ConfigSchema.KEY_SHOW_ON_LOCK_SCREEN));
     }
+
+    @Test
+    public void popUpKeysMatchSystemUi() {
+        assertEquals("tw.nekomimi.nekogram",
+                MiuiSoundDefaults.appKey("tw.nekomimi.nekogram", MiuiSoundDefaults.POP_UP));
+        assertEquals("tw.nekomimi.nekogram_Other3_channel_flag",
+                MiuiSoundDefaults.channelKey("tw.nekomimi.nekogram", "Other3", MiuiSoundDefaults.POP_UP));
+        assertFalse(ConfigSchema.defaultValue(ConfigSchema.KEY_POP_UP));
+    }
 }

@@ -347,5 +347,7 @@ private fun hookTitle(name: String): String = when (name) {
     "Always alert (SystemUI)" -> R.string.hook_always_alert
     "Sound defaults (SystemUI)" -> R.string.hook_sound_defaults
     "Lock screen default (SystemUI)" -> R.string.hook_lock_screen
+    "Pop-up default (SystemUI)" -> R.string.hook_pop_up
+    "Floating window (SystemUI)" -> R.string.hook_floating_window
     else -> null
 }?.let { stringResource(it) } ?: name

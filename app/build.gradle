@@ -12,8 +12,8 @@ android {
         // ClassValue (reflection cache) requires API 34.
         minSdk = 34
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.1.0"
+        versionCode = 9
+        versionName = "1.2.0"
 
         ndk {
             abiFilters += "arm64-v8a"

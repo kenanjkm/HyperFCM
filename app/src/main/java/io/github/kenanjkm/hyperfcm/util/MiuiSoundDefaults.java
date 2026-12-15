@@ -15,7 +15,7 @@ public final class MiuiSoundDefaults {
 
     /** Key of the app-level switch, as NotificationSettingsManager.Prefs builds it. */
     public static String appKey(String pkg, String suffix) {
-        return pkg + "_" + suffix;
+        return POP_UP.equals(suffix) ? pkg : pkg + "_" + suffix;
     }
 
     /** Key of the channel switch, or null when SystemUI treats the channel as the app level. */
@@ -23,6 +23,10 @@ public final class MiuiSoundDefaults {
         if (channel == null || channel.isEmpty() || "miscellaneous".equals(channel)) return null;
         return pkg + "_" + channel + "_" + suffix;
     }
+
+    /** Suffix of the pop-up switch; its value is a number, and the app-level key is the bare package. */
+    public static final String POP_UP = "channel_flag";
+    public static final int POP_UP_ON = 2;
 
     /**
      * @param systemAnswer what SystemUI decided

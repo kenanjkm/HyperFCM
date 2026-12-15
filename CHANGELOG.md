@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- New option "Pop up on the screen", per app or as a default, off by default. On the China ROM only apps on Xiaomi's lists may show a notification over the screen, and only they open in a floating window when you pull that notification down. Allowed apps now can do both. An app or channel whose pop-up you turned off stays off.
+
 ## 1.1.0
 
 - New interface. The status page answers one question first: are notifications arriving? If not, it names the problem and offers the next step.

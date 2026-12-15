@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -102,6 +104,7 @@ internal fun ProtectedAppsDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             AppIcon(app, 36)
+                            Spacer(Modifier.width(8.dp))
                             Text(app.label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Checkbox(
                                 state = if (checked) ToggleableState.On else ToggleableState.Off,

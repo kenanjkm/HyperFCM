@@ -140,4 +140,8 @@
     <string name="connection_group">连接</string>
     <string name="advanced_title">高级</string>
     <string name="advanced_summary">冻结、冰箱、图标、工具</string>
+    <string name="pop_up_title">悬浮通知</string>
+    <string name="pop_up_summary">下拉悬浮通知可用小窗打开应用</string>
+    <string name="hook_pop_up">悬浮通知</string>
+    <string name="hook_floating_window">小窗</string>
 </resources>
