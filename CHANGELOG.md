@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- New option "Show allowed apps on the lock screen" (off by default): on the China ROM, System UI hides the notifications of apps outside Xiaomi's whitelist on the lock screen, for every channel you never set (this is why Telegram forks, Claude or Instagram did not appear there). For allowed apps an unset switch now counts as on, also for channels the app creates later; an app or channel you hid yourself stays hidden. Needs System UI in the LSPosed scope and a reboot.
+
 ## 1.0.5
 
 - "Always alert for allowed apps" now also covers HyperOS's default sound rule: on the China ROM, System UI gives no sound or vibration to any channel you never set, unless the app is on Xiaomi's whitelist (this is why apps like Duolingo, Gmail or Claude stayed silent). For allowed apps an unset switch now counts as on; a sound or vibration switch you turned off in the app's notification settings still wins.

@@ -32,6 +32,9 @@ auto-start. HyperFCM fixes both for the apps you choose.
 - **Always alert for allowed apps** (optional). Allowed apps make their sound even when hidden on the
   lock screen or filed as unimportant. Do Not Disturb, silent and vibrate mode still apply. Needs
   System UI in the module scope.
+- **Show allowed apps on the lock screen** (optional). The China ROM hides notifications there for apps
+  outside Xiaomi's list. Channels you never set are shown for allowed apps; anything you hid yourself
+  stays hidden. Needs System UI in the module scope.
 - **Hook status.** Shows every hook group, whether it installed, and how often the system has called
   it since boot. You get one notification if a hook fails after a system update.
 - **Boot guard.** If the phone fails to finish booting three times in a row, the module stops
@@ -60,7 +63,7 @@ policy let more apps run in the background.
 1. Download the APK from [Releases](../../releases) and install it.
 2. In LSPosed, enable HyperFCM. Keep the recommended scope: **System Framework**,
    **Battery and performance** (`com.miui.powerkeeper`) and **System UI** (`com.android.systemui`,
-   only needed for "Always alert for allowed apps").
+   only needed for "Always alert for allowed apps" and "Show allowed apps on the lock screen").
 3. Reboot.
 4. Open HyperFCM. The home page should say "Module is active" and "All hooks are working".
 5. On the Apps page, allow the apps that should be woken by push.

@@ -27,6 +27,7 @@ public class SystemUiAlert extends XposedModule {
         super(classLoader);
         HookInstaller.install("Always alert (SystemUI)", this::startHook);
         HookInstaller.install("Sound defaults (SystemUI)", this::hookSoundDefaults);
+        HookInstaller.install("Lock screen default (SystemUI)", this::hookLockScreenDefault);
     }
 
     private static Field field(Class<?> clazz, String name) throws NoSuchFieldException {
@@ -114,36 +115,41 @@ public class SystemUiAlert extends XposedModule {
         return prefs.getBoolean(key, false);
     }
 
-    /**
-     * NotificationSettingsManager#canSound/#canVibrate(Context, String pkg, String channel): on the
-     * China ROM a channel the user never set is silent unless the app is on Xiaomi's whitelist.
-     * For allowed apps an unset switch counts as on; a switch the user turned off stays off.
-     */
     protected void hookSoundDefaults() throws Throwable {
-        Class<?> settings = XposedHelpers.findClass(
-                "com.miui.systemui.notification.NotificationSettingsManager", classLoader);
-        String[][] targets = {{"canSound", "sound"}, {"canVibrate", "vibrate"}};
-        for (String[] target : targets) {
-            Method method = settings.getDeclaredMethod(target[0],
-                    android.content.Context.class, String.class, String.class);
-            final String suffix = target[1];
-            XposedBridge.hookMethod(method, new XC_MethodHook() {
-                @Override
-                protected void afterHookedMethod(MethodHookParam param) {
-                    if (Boolean.TRUE.equals(param.getResult())) return;
-                    if (!getBooleanConfig(ConfigSchema.KEY_ALWAYS_ALERT, false)) return;
-                    android.content.Context context = (android.content.Context) param.args[0];
-                    String pkg = (String) param.args[1];
-                    String channel = (String) param.args[2];
-                    if (context == null || pkg == null || !targetIsAllow(pkg)) return;
-                    android.content.SharedPreferences prefs =
-                            context.getSharedPreferences(MiuiSoundDefaults.PREFS, 4);
-                    boolean result = MiuiSoundDefaults.allow(true, true, false,
-                            readSwitch(prefs, MiuiSoundDefaults.appKey(pkg, suffix)),
-                            readSwitch(prefs, MiuiSoundDefaults.channelKey(pkg, channel, suffix)));
-                    if (result) param.setResult(true);
-                }
-            });
-        }
+        hookSwitchDefault("canSound", "sound", ConfigSchema.KEY_ALWAYS_ALERT);
+        hookSwitchDefault("canVibrate", "vibrate", ConfigSchema.KEY_ALWAYS_ALERT);
+    }
+
+    protected void hookLockScreenDefault() throws Throwable {
+        hookSwitchDefault("canShowOnKeyguard", "keyguard", ConfigSchema.KEY_SHOW_ON_LOCK_SCREEN);
+    }
+
+    /**
+     * NotificationSettingsManager#canSound/#canVibrate/#canShowOnKeyguard(Context, String pkg,
+     * String channel): on the China ROM a channel the user never set is silent and hidden on the
+     * lock screen unless the app is on Xiaomi's whitelist. For allowed apps an unset switch counts
+     * as on; a switch the user turned off stays off.
+     */
+    private void hookSwitchDefault(String methodName, String suffix, String option) throws Throwable {
+        Method method = XposedHelpers.findClass(
+                "com.miui.systemui.notification.NotificationSettingsManager", classLoader)
+                .getDeclaredMethod(methodName, android.content.Context.class, String.class, String.class);
+        XposedBridge.hookMethod(method, new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                if (Boolean.TRUE.equals(param.getResult())) return;
+                if (!getBooleanConfig(option, false)) return;
+                android.content.Context context = (android.content.Context) param.args[0];
+                String pkg = (String) param.args[1];
+                String channel = (String) param.args[2];
+                if (context == null || pkg == null || !targetIsAllow(pkg)) return;
+                android.content.SharedPreferences prefs =
+                        context.getSharedPreferences(MiuiSoundDefaults.PREFS, 4);
+                boolean result = MiuiSoundDefaults.allow(true, true, false,
+                        readSwitch(prefs, MiuiSoundDefaults.appKey(pkg, suffix)),
+                        readSwitch(prefs, MiuiSoundDefaults.channelKey(pkg, channel, suffix)));
+                if (result) param.setResult(true);
+            }
+        });
     }
 }
