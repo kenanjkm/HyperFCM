@@ -4,7 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Per-app choices for options that also have a global default ({@link ConfigSchema#PER_APP_OPTIONS}).
+ * Per-app choices for options that also have a global default.
  * One string set holds them all: "+option:package" is on, "-option:package" is off, and an app
  * without an entry follows the global switch. Stores written by older versions have no entries,
  * so every app keeps the behaviour it had.
