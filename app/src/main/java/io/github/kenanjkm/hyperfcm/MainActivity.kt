@@ -63,6 +63,7 @@ data class ModuleConfig(
     val showOnLockScreen: Boolean = defaultValue(KEY_SHOW_ON_LOCK_SCREEN),
     val popUp: Boolean = defaultValue(KEY_POP_UP),
     val xiaomiReplyBox: Boolean = defaultValue(KEY_REPLY_BOX),
+    val longVibration: Boolean = defaultValue(KEY_LONG_VIBRATION),
     val autoAllowNewApps: Boolean = defaultValue(KEY_AUTO_ALLOW_NEW_APPS),
     val sleepModeKeepMobileData: Boolean = defaultValue(KEY_SLEEP_MODE_KEEP_DATA),
     val greezeGlobalPolicy: Boolean = defaultValue(KEY_GREEZE_GLOBAL_POLICY),
@@ -461,6 +462,7 @@ class MainActivity : ComponentActivity() {
         showOnLockScreen = snapshot.options.getValue(KEY_SHOW_ON_LOCK_SCREEN),
         popUp = snapshot.options.getValue(KEY_POP_UP),
         xiaomiReplyBox = snapshot.options.getValue(KEY_REPLY_BOX),
+        longVibration = snapshot.options.getValue(KEY_LONG_VIBRATION),
         autoAllowNewApps = snapshot.options.getValue(KEY_AUTO_ALLOW_NEW_APPS),
         sleepModeKeepMobileData = snapshot.options.getValue(KEY_SLEEP_MODE_KEEP_DATA),
         greezeGlobalPolicy = snapshot.options.getValue(KEY_GREEZE_GLOBAL_POLICY),
@@ -581,6 +583,7 @@ class MainActivity : ComponentActivity() {
         .put(KEY_SHOW_ON_LOCK_SCREEN, showOnLockScreen)
         .put(KEY_POP_UP, popUp)
         .put(KEY_REPLY_BOX, xiaomiReplyBox)
+        .put(KEY_LONG_VIBRATION, longVibration)
 
     private fun loadInstalledApps() = loadInstalledApps(force = false)
 

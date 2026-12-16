@@ -86,6 +86,7 @@
     <string name="hook_keep_notifications">保留通知</string>
     <string name="hook_keep_alert">提示音完整播放</string>
     <string name="hook_arrival_alert">通知到达即响铃</string>
+    <string name="hook_long_vibration">长振动</string>
     <string name="hook_install_receiver">检测新应用</string>
     <string name="hook_greeze_policy">冻结策略</string>
     <string name="hook_auto_start">推送启动应用</string>
@@ -120,6 +121,8 @@
     <string name="pop_up_summary">下拉悬浮通知可用小窗打开应用</string>
     <string name="hook_pop_up">悬浮通知</string>
     <string name="hook_floating_window">小窗</string>
+    <string name="long_vibration_title">长振动</string>
+    <string name="long_vibration_summary">所有应用中会发出声音的通知都会振动约 2.5 秒。您已关闭的通知不会振动。需要在系统设置中开启响铃时振动。</string>
     <string name="reply_box_title">小米回复框</string>
     <string name="reply_box_summary">用于在所有应用的通知中直接回复</string>
     <string name="hook_reply_box">回复框</string>

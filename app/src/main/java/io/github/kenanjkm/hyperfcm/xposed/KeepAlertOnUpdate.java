@@ -20,6 +20,7 @@ import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
  */
 public class KeepAlertOnUpdate extends XposedModule {
     private static final String HELPER = "com.android.server.notification.NotificationAttentionHelper";
+    /** TRUE keeps sound and vibration, FALSE only the vibration, null nothing. */
     private static final ThreadLocal<Boolean> KEEP = new ThreadLocal<>();
     private static volatile boolean soundLooping;
     private static volatile boolean vibrationLooping;
@@ -85,8 +86,11 @@ public class KeepAlertOnUpdate extends XposedModule {
                 if (!isBootComplete) return;
                 Object record = param.args[0];
                 boolean isUpdate = Boolean.TRUE.equals(XposedHelpers.getObjectField(record, "isUpdate"));
-                if (isUpdate && allowedWithOption(packageOf(record), ConfigSchema.KEY_ALWAYS_ALERT)) {
+                if (!isUpdate) return;
+                if (allowedWithOption(packageOf(record), ConfigSchema.KEY_ALWAYS_ALERT)) {
                     KEEP.set(Boolean.TRUE);
+                } else if (getBooleanConfig(ConfigSchema.KEY_LONG_VIBRATION, false)) {
+                    KEEP.set(Boolean.FALSE);
                 }
             }
 
@@ -98,7 +102,7 @@ public class KeepAlertOnUpdate extends XposedModule {
         XposedBridge.hookMethod(clearSound, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
-                if (KEEP.get() != null && AlertUpdateGuard.keepRunningAlert(true, soundLooping)) {
+                if (Boolean.TRUE.equals(KEEP.get()) && AlertUpdateGuard.keepRunningAlert(true, soundLooping)) {
                     param.setResult(null);
                 }
             }

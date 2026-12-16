@@ -51,6 +51,12 @@ internal fun SettingsPage(
             SmallTitle(stringResource(R.string.notifications_group))
             Card(modifier = CardModifier) {
                 SwitchPreference(
+                    title = stringResource(R.string.long_vibration_title),
+                    summary = stringResource(R.string.long_vibration_summary),
+                    checked = config.longVibration,
+                    onCheckedChange = { onConfigChange(config.copy(longVibration = it)) }
+                )
+                SwitchPreference(
                     title = stringResource(R.string.reply_box_title),
                     summary = stringResource(R.string.reply_box_summary),
                     checked = config.xiaomiReplyBox,

@@ -86,6 +86,7 @@
     <string name="hook_keep_notifications">Bildirimleri koruma</string>
     <string name="hook_keep_alert">Kesilmeyen bildirim sesi</string>
     <string name="hook_arrival_alert">Geldiği anda ses</string>
+    <string name="hook_long_vibration">Uzun titreşim</string>
     <string name="hook_install_receiver">Yeni uygulama algılama</string>
     <string name="hook_greeze_policy">Dondurucu politikası</string>
     <string name="hook_auto_start">Push ile uygulama başlatma</string>
@@ -120,6 +121,8 @@
     <string name="pop_up_summary">Bildirimi aşağı çekince uygulama yüzen pencerede açılır</string>
     <string name="hook_pop_up">Açılır bildirim</string>
     <string name="hook_floating_window">Yüzen pencere</string>
+    <string name="long_vibration_title">Uzun titreşim</string>
+    <string name="long_vibration_summary">Ses çıkaran her bildirim, tüm uygulamalarda yaklaşık 2,5 saniye titretir. Kapattığınız bildirimler titretmez. Sistem ayarlarında zil açıkken titreşim açık olmalı.</string>
     <string name="reply_box_title">Xiaomi yanıt kutusu</string>
     <string name="reply_box_summary">Tüm uygulamaların bildirimlerinden yanıt yazarken</string>
     <string name="hook_reply_box">Yanıt kutusu</string>
