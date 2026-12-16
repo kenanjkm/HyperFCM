@@ -122,7 +122,7 @@
     <string name="hook_pop_up">Açılır bildirim</string>
     <string name="hook_floating_window">Yüzen pencere</string>
     <string name="long_vibration_title">Uzun titreşim</string>
-    <string name="long_vibration_summary">Ses çıkaran her bildirim, tüm uygulamalarda yaklaşık 2,5 saniye titretir. Kapattığınız bildirimler titretmez. Sistem ayarlarında zil açıkken titreşim açık olmalı.</string>
+    <string name="long_vibration_summary">Ses çıkaran her bildirim yaklaşık 2,5 saniye titretir. Listenizde olmayan uygulamaların ses ve titreşimi de kaybolmaz. Kapattığınız bildirimler titretmez. Sistem ayarlarında zil açıkken titreşim açık olmalı.</string>
     <string name="reply_box_title">Xiaomi yanıt kutusu</string>
     <string name="reply_box_summary">Tüm uygulamaların bildirimlerinden yanıt yazarken</string>
     <string name="hook_reply_box">Yanıt kutusu</string>

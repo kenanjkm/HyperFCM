@@ -122,7 +122,7 @@
     <string name="hook_pop_up">悬浮通知</string>
     <string name="hook_floating_window">小窗</string>
     <string name="long_vibration_title">长振动</string>
-    <string name="long_vibration_summary">所有应用中会发出声音的通知都会振动约 2.5 秒。您已关闭的通知不会振动。需要在系统设置中开启响铃时振动。</string>
+    <string name="long_vibration_summary">会发出声音的每条通知都会振动约 2.5 秒，未加入列表的应用也不会丢失声音和振动。您已关闭的通知不会振动。需要在系统设置中开启响铃时振动。</string>
     <string name="reply_box_title">小米回复框</string>
     <string name="reply_box_summary">用于在所有应用的通知中直接回复</string>
     <string name="hook_reply_box">回复框</string>

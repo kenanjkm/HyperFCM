@@ -23,7 +23,6 @@ import io.github.kenanjkm.hyperfcm.libxposed.XposedBridge;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedHelpers;
 import io.github.kenanjkm.hyperfcm.util.AlwaysAlertPolicy;
 import io.github.kenanjkm.hyperfcm.util.ArrivalAlertPolicy;
-import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
 
 /**
  * Lets an allowed app's notification sound when it arrives, as on stock Android.
@@ -159,9 +158,11 @@ public class AlertOnArrival extends XposedModule {
             protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
                 if (!isBootComplete || context == null) return;
                 StatusBarNotification sbn = (StatusBarNotification) getSbn.invoke(enqueuedRecord.get(param.thisObject));
+                // An ongoing one, e.g. a download's progress, never alerts here: do not ask for each update.
+                if (sbn.isOngoing()) return;
                 String pkg = sbn.getPackageName();
                 String channel = sbn.getNotification().getChannelId();
-                if (allowedWithOption(pkg, ConfigSchema.KEY_ALWAYS_ALERT)
+                if (alwaysAlerts(pkg)
                         && policy.shouldAsk(pkg, channel, SystemClock.elapsedRealtime())) {
                     questions.execute(() -> askSwitches(pkg, channel));
                 }
@@ -173,7 +174,7 @@ public class AlertOnArrival extends XposedModule {
                 if (!isBootComplete || mirrorDnd) return;
                 Object posted = param.args[0];
                 StatusBarNotification sbn = (StatusBarNotification) getSbn.invoke(posted);
-                if (!allowedWithOption(sbn.getPackageName(), ConfigSchema.KEY_ALWAYS_ALERT)) return;
+                if (!alwaysAlerts(sbn.getPackageName())) return;
                 Notification notification = sbn.getNotification();
                 if (!notification.extras.getBoolean("miui.focus.enableAlert", true)) return;
                 int bits = policy.bits(sbn.getPackageName(), notification.getChannelId(),

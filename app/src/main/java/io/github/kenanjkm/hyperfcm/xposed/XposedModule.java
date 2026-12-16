@@ -276,6 +276,13 @@ public abstract class XposedModule {
         return snapshot != null && snapshot.appOption(option, packageName);
     }
 
+    /** See {@link ConfigSnapshot#alwaysAlerts}. */
+    protected boolean alwaysAlerts(String packageName) {
+        ConfigSnapshot snapshot = config;
+        if (snapshot == null) checkUserDeviceUnlockAndUpdateConfig();
+        return snapshot != null && snapshot.alwaysAlerts(packageName);
+    }
+
     protected boolean getBooleanConfig(String key, boolean defaultValue) {
         ConfigSnapshot snapshot = config;
         if (snapshot == null) {

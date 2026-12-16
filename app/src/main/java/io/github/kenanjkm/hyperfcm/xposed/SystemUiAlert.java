@@ -82,8 +82,8 @@ public class SystemUiAlert extends XposedModule {
                 Object keyguardController = keyguard.get(param.thisObject);
                 Object settingsManager = settings.get(param.thisObject);
                 boolean override = AlwaysAlertPolicy.override(true,
-                        allowedWithOption(status.getPackageName(), ConfigSchema.KEY_ALWAYS_ALERT)
-                                || allowedWithOption((String) targetPackage.get(sbn), ConfigSchema.KEY_ALWAYS_ALERT),
+                        alwaysAlerts(status.getPackageName())
+                                || alwaysAlerts((String) targetPackage.get(sbn)),
                         appAllowsAlert,
                         settingsManager != null && mirrorDnd.getBoolean(settingsManager),
                         folded.getBoolean(sbn),
@@ -185,7 +185,9 @@ public class SystemUiAlert extends XposedModule {
                 android.content.Context context = (android.content.Context) param.args[0];
                 String pkg = (String) param.args[1];
                 String channel = (String) param.args[2];
-                if (context == null || pkg == null || !allowedWithOption(pkg, option)) return;
+                if (context == null || pkg == null
+                        || !(ConfigSchema.KEY_ALWAYS_ALERT.equals(option)
+                        ? alwaysAlerts(pkg) : allowedWithOption(pkg, option))) return;
                 android.content.SharedPreferences prefs =
                         context.getSharedPreferences(MiuiSoundDefaults.PREFS, 4);
                 boolean result = MiuiSoundDefaults.allow(true, true, false,

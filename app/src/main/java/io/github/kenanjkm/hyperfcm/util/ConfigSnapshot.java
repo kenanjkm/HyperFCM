@@ -51,6 +51,16 @@ public final class ConfigSnapshot {
     }
 
     /** Value of a per-app option: the app's own choice, else the global switch. */
+    /**
+     * Whether no alert of the app may be lost: an allowed app follows its own choice; the long
+     * vibration covers every other app too, since HyperOS drops their alerts the same way.
+     */
+    public boolean alwaysAlerts(String packageName) {
+        return packageName != null && (allowList.contains(packageName)
+                ? appOption(ConfigSchema.KEY_ALWAYS_ALERT, packageName)
+                : Boolean.TRUE.equals(options.get(ConfigSchema.KEY_LONG_VIBRATION)));
+    }
+
     public boolean appOption(String option, String packageName) {
         Boolean choice = AppOptions.choice(appOptions, option, packageName);
         return choice != null ? choice : Boolean.TRUE.equals(options.get(option));

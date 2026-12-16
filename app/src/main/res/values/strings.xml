@@ -123,7 +123,7 @@
     <string name="hook_pop_up">Pop-up notification</string>
     <string name="hook_floating_window">Floating window</string>
     <string name="long_vibration_title">Long, strong vibration</string>
-    <string name="long_vibration_summary">Every notification that sounds vibrates for about 2.5 seconds, in all apps. Notifications you turned off stay still. Needs \"Vibrate in normal mode\" in the system settings.</string>
+    <string name="long_vibration_summary">Every notification that sounds vibrates for about 2.5 seconds. Apps that are not in your list also sound and vibrate reliably then. Notifications you turned off stay still. Needs \"Vibrate in normal mode\" in the system settings.</string>
     <string name="reply_box_title">Xiaomi reply box</string>
     <string name="reply_box_summary">For replies inside notifications of all apps</string>
     <string name="hook_reply_box">Reply box</string>
