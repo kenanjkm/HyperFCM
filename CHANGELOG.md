@@ -2,7 +2,7 @@
 
 ## 1.5.1
 
-- The first notification of each channel after a restart now sounds reliably, too. Until now it still took System UI's slow way, and WhatsApp, which silently updates a message about 13 ms after posting it, lost its sound there. A sound you switched off for a channel is stopped before it can be heard.
+- The first notification of each channel after a restart now sounds reliably, too. Until now it still took System UI's slow way, and WhatsApp, which silently updates a message about 13 ms after posting it, lost its sound there. The sound switches of the channel are now read from System UI while the notification is still on its way, so a channel you switched off stays silent.
 
 ## 1.5.0
 

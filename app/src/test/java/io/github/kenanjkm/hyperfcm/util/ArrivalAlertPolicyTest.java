@@ -10,52 +10,61 @@ public class ArrivalAlertPolicyTest {
     private static final int SOUND = AlwaysAlertPolicy.BIT_SOUND;
     private static final int VIBRATE = AlwaysAlertPolicy.BIT_VIBRATE;
 
-    /** WhatsApp, 2026-12-16: the first message after a restart was silent because its channel was not known yet. */
-    @Test
-    public void unknownChannelAlertsAtOnce() {
-        assertEquals(ArrivalAlertPolicy.ALL_EFFECTS, new ArrivalAlertPolicy().bits("chat", "groups", 3, 0));
-        assertEquals(0, new ArrivalAlertPolicy().bits("chat", "groups", 2, 0));
-        assertEquals(0, new ArrivalAlertPolicy().bits("chat", "groups", 4, AlertUpdateGuard.FLAG_INSISTENT));
-    }
+    private final ArrivalAlertPolicy policy = new ArrivalAlertPolicy();
 
     @Test
-    public void effectsTheUserSwitchedOffAreStopped() {
-        assertTrue(ArrivalAlertPolicy.unwanted(VIBRATE, SOUND));
-        assertFalse(ArrivalAlertPolicy.unwanted(SOUND | VIBRATE, SOUND));
-        assertTrue(ArrivalAlertPolicy.unwanted(SOUND, VIBRATE));
+    public void withoutAnAnswerTheNotificationIsLeftToSystemUi() {
+        assertEquals(0, policy.bits("chat", "groups", 3, 0));
+        policy.shouldAsk("chat", "groups", 1_000);
+        assertEquals(0, policy.bits("chat", "groups", 3, 0));
     }
 
+    /** WhatsApp, 2026-12-16: already the first message after a restart has to sound. */
     @Test
-    public void knownChannelAlertsWithTheLearnedEffects() {
-        ArrivalAlertPolicy policy = new ArrivalAlertPolicy();
-        policy.learn("chat", "groups", SOUND | VIBRATE);
+    public void anAnswerBetweenEnqueueAndPostIsUsedForThatNotification() {
+        assertTrue(policy.shouldAsk("chat", "groups", 1_000));
+        policy.answer("chat", "groups", SOUND | VIBRATE);
         assertEquals(SOUND | VIBRATE, policy.bits("chat", "groups", 3, 0));
-        policy.learn("mail", "groups", 0);
+        assertEquals(0, policy.bits("chat", "other", 3, 0));
         assertEquals(0, policy.bits("mail", "groups", 3, 0));
     }
 
     @Test
-    public void switchingTheSoundOffIsFollowed() {
-        ArrivalAlertPolicy policy = new ArrivalAlertPolicy();
-        policy.learn("chat", "groups", SOUND);
-        policy.learn("chat", "groups", VIBRATE);
+    public void switchedOffSoundStaysWithSystemUi() {
+        policy.answer("chat", "groups", SOUND);
+        policy.answer("chat", "groups", VIBRATE);
         assertEquals(0, policy.bits("chat", "groups", 3, 0));
     }
 
     @Test
-    public void quietChannelsAndRingingNotificationsAreLeftAlone() {
-        ArrivalAlertPolicy policy = new ArrivalAlertPolicy();
-        policy.learn("chat", "groups", SOUND);
+    public void aBurstAsksOnceAndALaterNotificationAsksAgain() {
+        assertTrue(policy.shouldAsk("chat", "groups", 1_000));
+        assertFalse(policy.shouldAsk("chat", "groups", 1_013));
+        policy.answer("chat", "groups", SOUND);
+        assertFalse(policy.shouldAsk("chat", "groups", 1_000 + ArrivalAlertPolicy.REFRESH_MS - 1));
+        assertTrue(policy.shouldAsk("chat", "groups", 1_000 + ArrivalAlertPolicy.REFRESH_MS));
+        assertEquals("the old answer holds until the new one arrives", SOUND, policy.bits("chat", "groups", 3, 0));
+    }
+
+    @Test
+    public void aLostQuestionIsRepeatedSoon() {
+        assertTrue(policy.shouldAsk("chat", "groups", 1_000));
+        assertTrue(policy.shouldAsk("chat", "groups", 1_000 + ArrivalAlertPolicy.RETRY_MS));
+    }
+
+    @Test
+    public void quietRingingAndOngoingNotificationsAreLeftAlone() {
+        policy.answer("chat", "groups", SOUND);
         assertEquals(0, policy.bits("chat", "groups", 2, 0));
         assertEquals(0, policy.bits("chat", "groups", 4, AlertUpdateGuard.FLAG_INSISTENT));
+        assertEquals(0, policy.bits("chat", "groups", 4, ArrivalAlertPolicy.FLAG_ONGOING));
     }
 
     @Test
     public void memoryIsBounded() {
-        ArrivalAlertPolicy policy = new ArrivalAlertPolicy();
-        policy.learn("chat", "first", 0);
-        for (int i = 0; i < ArrivalAlertPolicy.MAX_CHANNELS; i++) policy.learn("chat", "c" + i, SOUND);
-        assertEquals(ArrivalAlertPolicy.ALL_EFFECTS, policy.bits("chat", "first", 3, 0));
+        policy.answer("chat", "first", SOUND);
+        for (int i = 0; i < ArrivalAlertPolicy.MAX_CHANNELS; i++) policy.answer("chat", "c" + i, SOUND);
+        assertEquals(0, policy.bits("chat", "first", 3, 0));
         assertEquals(SOUND, policy.bits("chat", "c0", 3, 0));
     }
 }
