@@ -16,6 +16,7 @@ import java.util.WeakHashMap;
 import io.github.kenanjkm.hyperfcm.libxposed.XC_MethodHook;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedBridge;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedHelpers;
+import io.github.kenanjkm.hyperfcm.util.AlwaysAlertPolicy;
 import io.github.kenanjkm.hyperfcm.util.ArrivalAlertPolicy;
 import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
 
@@ -29,9 +30,10 @@ import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
  * removed it, or when SystemUI never draws it (e.g. a group summary that belongs to a chat bubble).
  *
  * Here the skipped call is made at its original place, under the same lock, with the effects
- * SystemUI last allowed for the channel. Every mute rule of buzzBeepBlinkLocked still applies (Do Not
+ * SystemUI last allowed for the channel, or all of them if it was not asked yet. Every mute rule of buzzBeepBlinkLocked still applies (Do Not
  * Disturb, ringer mode, silent channels, grouping, rate limit). SystemUI's later request for the same
- * post is dropped, so nothing sounds twice. Anything unknown is left to SystemUI.
+ * post is dropped, so nothing sounds twice; it only stops an effect the user switched off for the
+ * channel. The player needs about half a second to start, so such a sound is not heard.
  */
 public class AlertOnArrival extends XposedModule {
     private static final String PKG = "com.android.server.notification.";
@@ -89,6 +91,11 @@ public class AlertOnArrival extends XposedModule {
         Method requested = method(XposedHelpers.findClass(
                 PKG + "NotificationManagerServiceImpl", classLoader), "buzzBeepBlinkForNotification", 5);
         Method buzz = method(helper, "buzzBeepBlinkLocked", 2);
+        Method clearSound = method(helper, "clearSoundLocked", 0);
+        Method clearVibrate = method(helper, "clearVibrateLocked", 0);
+        Field soundKey = field(helper, "mSoundNotificationKey");
+        Field vibrateKey = field(helper, "mVibrateNotificationKey");
+        Field attention = field(service, "mAttentionHelper");
         Constructor<?> signals = XposedHelpers.findClass(PKG + "NotificationAttentionHelper$Signals", classLoader)
                 .getDeclaredConstructor(boolean.class, int.class);
         signals.setAccessible(true);
@@ -109,12 +116,25 @@ public class AlertOnArrival extends XposedModule {
         XposedBridge.hookMethod(requested, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
+                // Before this, SystemUI may not know yet which apps are allowed and would answer "off".
+                if (!isBootComplete) return;
                 synchronized (param.args[2]) {
-                    Object current = ((Map<?, ?>) byKey.get(implService.get(param.thisObject))).get(param.args[0]);
+                    Object nms = implService.get(param.thisObject);
+                    Object key = param.args[0];
+                    int bits = (int) param.args[1];
+                    Object current = ((Map<?, ?>) byKey.get(nms)).get(key);
                     if (current == null) return;
                     StatusBarNotification sbn = (StatusBarNotification) getSbn.invoke(current);
-                    policy.learn(sbn.getPackageName(), sbn.getNotification().getChannelId(), (int) param.args[1]);
-                    if (alerted.containsKey(current)) param.setResult(null);
+                    policy.learn(sbn.getPackageName(), sbn.getNotification().getChannelId(), bits);
+                    if (!alerted.containsKey(current)) return;
+                    param.setResult(null);
+                    Object owner = attention.get(nms);
+                    if (ArrivalAlertPolicy.unwanted(bits, AlwaysAlertPolicy.BIT_SOUND) && key.equals(soundKey.get(owner))) {
+                        clearSound.invoke(owner);
+                    }
+                    if (ArrivalAlertPolicy.unwanted(bits, AlwaysAlertPolicy.BIT_VIBRATE) && key.equals(vibrateKey.get(owner))) {
+                        clearVibrate.invoke(owner);
+                    }
                 }
             }
         });
