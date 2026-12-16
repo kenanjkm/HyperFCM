@@ -49,7 +49,7 @@ public class ArrivalAlertPolicyTest {
     @Test
     public void aLostQuestionIsRepeatedSoon() {
         assertTrue(policy.shouldAsk("chat", "groups", 1_000));
-        assertTrue(policy.shouldAsk("chat", "groups", 1_000 + ArrivalAlertPolicy.RETRY_MS));
+        assertTrue(policy.shouldAsk("chat", "groups", 1_000 + ArrivalAlertPolicy.REFRESH_MS));
     }
 
     @Test

@@ -11,10 +11,8 @@ import java.util.Map;
  */
 public final class ArrivalAlertPolicy {
     static final int MAX_CHANNELS = 500;
-    /** A changed switch is noticed with the next notification after this time. */
-    static final long REFRESH_MS = 30_000;
-    /** An unanswered question is repeated after this time. */
-    static final long RETRY_MS = 2_000;
+    /** A burst asks once; a later notification asks again, so a changed switch is followed at once. */
+    static final long REFRESH_MS = 1_000;
     /** Notification.FLAG_ONGOING_EVENT: SystemUI may hide these, and then they must not sound. */
     static final int FLAG_ONGOING = 2;
     /** NotificationManager.IMPORTANCE_DEFAULT: the lowest importance that makes a sound. */
@@ -39,9 +37,8 @@ public final class ArrivalAlertPolicy {
 
     /** Whether the caller should ask SystemUI now; the question is then taken as asked. */
     public synchronized boolean shouldAsk(String pkg, String id, long now) {
-        String key = pkg + "|" + id;
-        Channel known = channels.get(key);
-        if (known != null && now - known.askedAt < (known.bits == null ? RETRY_MS : REFRESH_MS)) return false;
+        Channel known = channels.get(pkg + "|" + id);
+        if (known != null && now - known.askedAt < REFRESH_MS) return false;
         channel(pkg, id).askedAt = now;
         return true;
     }
