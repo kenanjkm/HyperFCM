@@ -250,8 +250,7 @@ private fun AppSheet(
                 SwitchPreference(
                     title = stringResource(R.string.always_alert_title),
                     summary = stringResource(R.string.always_alert_app_summary),
-                    checked = isAllowed && config.appOption(ConfigSchema.KEY_ALWAYS_ALERT, name),
-                    enabled = isAllowed,
+                    checked = config.appOption(ConfigSchema.KEY_ALWAYS_ALERT, name),
                     onCheckedChange = {
                         onConfigChange(config.withAppOption(ConfigSchema.KEY_ALWAYS_ALERT, name, it))
                     }

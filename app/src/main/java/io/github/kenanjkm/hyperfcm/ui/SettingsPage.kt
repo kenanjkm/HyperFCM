@@ -39,17 +39,17 @@ internal fun SettingsPage(
                     checked = config.popUp,
                     onCheckedChange = { onConfigChange(config.copy(popUp = it)) }
                 )
+            }
+        }
+        item(key = "notifications") {
+            SmallTitle(stringResource(R.string.notifications_group))
+            Card(modifier = CardModifier) {
                 SwitchPreference(
                     title = stringResource(R.string.always_alert_title),
                     summary = stringResource(R.string.always_alert_summary),
                     checked = config.alwaysAlert,
                     onCheckedChange = { onConfigChange(config.copy(alwaysAlert = it)) }
                 )
-            }
-        }
-        item(key = "notifications") {
-            SmallTitle(stringResource(R.string.notifications_group))
-            Card(modifier = CardModifier) {
                 SwitchPreference(
                     title = stringResource(R.string.long_vibration_title),
                     summary = stringResource(R.string.long_vibration_summary),

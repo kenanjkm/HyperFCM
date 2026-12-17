@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0
+
+- "Play every notification sound" is now "Alert like stock Android". Android's own alert step is still in HyperOS, but a check for Xiaomi phones jumps over it. The module runs it again at its original place, for every app, not only the ones in your list. Nothing depends on System UI any more: no wait until the notification is drawn, no folding and no lock-screen rule, no 15-second vibration limit and no cut vibration patterns.
+- What you turned off stays off, and Android's own rules (Do Not Disturb, silent updates, groups) apply. An app shown in the app list can be left out on its page; for any other app, turn the sound off in its notification settings.
+- Notifications that only say a service is running and Xiaomi's island notifications (flashlight, delivery status) stay with HyperOS, because they would ring for nothing.
+- A call's ringtone that does not loop stops at the update that says the call was answered.
+
+## 1.6.1 and 1.6.0
+
+- New option "Long, strong vibration", off by default: every notification that sounds vibrates twice for 1.2 seconds.
+
 ## 1.5.1
 
 - The first notification of each channel after a restart now sounds reliably, too. Until now it still took System UI's slow way, and WhatsApp, which silently updates a message about 13 ms after posting it, lost its sound there. The sound switches of the channel are now read from System UI while the notification is still on its way, so a channel you switched off stays silent.

@@ -613,7 +613,7 @@ class MainActivity : ComponentActivity() {
             PackageManager.MATCH_DISABLED_COMPONENTS or
             PackageManager.MATCH_UNINSTALLED_PACKAGES
         val collator = Collator.getInstance(Locale.getDefault())
-        val chosen = uiState.value.config.run { protectedApps + allowedPackages }
+        val chosen = uiState.value.config.run { protectedApps + allowedPackages + appOptions.map { it.substringAfter(':') } }
         return packageManager.getInstalledPackages(flags).mapNotNull { packageInfo: PackageInfo ->
             val hasFcm = packageInfo.receivers?.any(::isFcmReceiver) == true
             // A chosen app without FCM is listed too, so the choice can be undone.

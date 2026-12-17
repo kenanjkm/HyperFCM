@@ -4,19 +4,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Decides whether system_server may alert as soon as a notification arrives instead of waiting for
- * SystemUI. The user's sound and vibration switches live in SystemUI, so it is asked for a channel's
- * switches when a notification is enqueued; the system posts it 200 ms later, which leaves time for
- * the answer. Without one the notification is left to SystemUI.
+ * Remembers the sound and vibration switches of HyperOS's notification settings for system_server.
+ * They live in SystemUI, so it is asked for a channel's switches when a notification is enqueued; the
+ * system posts it 200 ms later, which leaves time for the answer.
  */
 public final class ArrivalAlertPolicy {
     static final int MAX_CHANNELS = 500;
     /** A burst asks once; a later notification asks again, so a changed switch is followed at once. */
     static final long REFRESH_MS = 1_000;
-    /** Notification.FLAG_ONGOING_EVENT: SystemUI may hide these, and then they must not sound. */
-    static final int FLAG_ONGOING = 2;
-    /** NotificationManager.IMPORTANCE_DEFAULT: the lowest importance that makes a sound. */
-    private static final int IMPORTANCE_DEFAULT = 3;
+    /** Stock Android's rule while SystemUI has not answered: nothing is switched off. */
+    static final int ALL = AlwaysAlertPolicy.bits(true, true, true);
 
     private static final class Channel {
         long askedAt;
@@ -47,16 +44,9 @@ public final class ArrivalAlertPolicy {
         channel(pkg, id).bits = bits;
     }
 
-    /**
-     * The effects to use right away, or 0 to leave the notification to SystemUI: its switches are not
-     * known, the sound is off, the channel is quiet, the notification is ongoing, or the alert would
-     * loop like a call.
-     */
-    public synchronized int bits(String pkg, String id, int importance, int notificationFlags) {
-        if (importance < IMPORTANCE_DEFAULT || AlertUpdateGuard.isLooping(notificationFlags)
-                || (notificationFlags & FLAG_ONGOING) != 0) return 0;
+    /** The effects the user's switches allow. */
+    public synchronized int bits(String pkg, String id) {
         Channel known = channels.get(pkg + "|" + id);
-        if (known == null || known.bits == null) return 0;
-        return (known.bits & AlwaysAlertPolicy.BIT_SOUND) != 0 ? known.bits : 0;
+        return known == null || known.bits == null ? ALL : known.bits;
     }
 }

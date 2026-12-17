@@ -39,8 +39,8 @@
     <string name="auto_allow_summary">Newly installed apps that use push are woken</string>
     <string name="keep_notif_title">Keep notifications when an app is stopped</string>
     <string name="keep_notif_summary">For example after you clear recent apps</string>
-    <string name="always_alert_title">Play every notification sound</string>
-    <string name="always_alert_summary">Fixes sounds that HyperOS drops or cuts off. Anything you turned off or muted stays that way. You can choose differently for each app.</string>
+    <string name="always_alert_title">Alert like stock Android</string>
+    <string name="always_alert_summary">Runs Android\'s own sound step, which HyperOS skips, the moment a notification arrives, in all apps. No delay, folding or lock-screen rule can silence it. What you turned off stays off. You can choose differently for the apps shown in the app list.</string>
     <string name="lock_screen_title">Show on the lock screen</string>
     <string name="lock_screen_summary">The China ROM hides many apps there. You can choose differently for each app.</string>
     <string name="greeze_group">Freezer and memory</string>
@@ -108,7 +108,7 @@
     <string name="no_push_yet">No push since the phone started</string>
     <string name="app_wake_title">Wake on push</string>
     <string name="lock_screen_app_summary">Channels you hid yourself stay hidden</string>
-    <string name="always_alert_app_summary">Channels you silenced stay silent</string>
+    <string name="always_alert_app_summary">What you turned off stays off</string>
     <string name="protect_app_title">Never freeze or close</string>
     <string name="protect_app_summary">Uses more battery</string>
     <string name="system_notification_settings">System notification settings</string>
@@ -123,7 +123,7 @@
     <string name="hook_pop_up">Pop-up notification</string>
     <string name="hook_floating_window">Floating window</string>
     <string name="long_vibration_title">Long, strong vibration</string>
-    <string name="long_vibration_summary">Every notification that sounds vibrates for about 2.5 seconds. Apps that are not in your list also sound and vibrate reliably then. Notifications you turned off stay still. Needs \"Vibrate in normal mode\" in the system settings.</string>
+    <string name="long_vibration_summary">Every notification that sounds vibrates for about 2.5 seconds. Notifications you turned off stay still. Needs \"Vibrate in normal mode\" in the system settings.</string>
     <string name="reply_box_title">Xiaomi reply box</string>
     <string name="reply_box_summary">For replies inside notifications of all apps</string>
     <string name="hook_reply_box">Reply box</string>

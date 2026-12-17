@@ -98,19 +98,18 @@ public class ConfigSnapshotTest {
     }
 
     @Test
-    public void longVibrationCoversAppsThatAreNotAllowed() {
+    public void everyAppAlertsLikeStockAndroidExceptTheOnesTheUserExcluded() {
         java.util.Map<String, Object> values = new java.util.HashMap<>();
-        values.put("allowList", java.util.Set.of("on", "off"));
+        values.put("allowList", java.util.Set.of("listed"));
+        org.junit.Assert.assertFalse(new ConfigSnapshot(values).alwaysAlerts("listed"));
         values.put(ConfigSchema.KEY_ALWAYS_ALERT, true);
         values.put(ConfigSchema.KEY_APP_OPTIONS,
-                AppOptions.with(java.util.Set.of(), ConfigSchema.KEY_ALWAYS_ALERT, "off", false));
-        ConfigSnapshot without = new ConfigSnapshot(values);
-        org.junit.Assert.assertTrue(without.alwaysAlerts("on"));
-        org.junit.Assert.assertFalse(without.alwaysAlerts("other"));
-        values.put(ConfigSchema.KEY_LONG_VIBRATION, true);
-        ConfigSnapshot with = new ConfigSnapshot(values);
-        org.junit.Assert.assertTrue(with.alwaysAlerts("other"));
-        org.junit.Assert.assertFalse(with.alwaysAlerts("off"));
-        org.junit.Assert.assertFalse(with.alwaysAlerts(null));
+                AppOptions.with(java.util.Set.of(), ConfigSchema.KEY_ALWAYS_ALERT, "excluded", false));
+        ConfigSnapshot on = new ConfigSnapshot(values);
+        org.junit.Assert.assertTrue(on.alwaysAlerts("listed"));
+        org.junit.Assert.assertTrue(on.alwaysAlerts("other"));
+        org.junit.Assert.assertFalse(on.alwaysAlerts("excluded"));
+        org.junit.Assert.assertFalse("posts for other apps", on.alwaysAlerts("com.xiaomi.xmsf"));
+        org.junit.Assert.assertFalse(on.alwaysAlerts(null));
     }
 }

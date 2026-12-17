@@ -51,14 +51,13 @@ public final class ConfigSnapshot {
     }
 
     /** Value of a per-app option: the app's own choice, else the global switch. */
-    /**
-     * Whether no alert of the app may be lost: an allowed app follows its own choice; the long
-     * vibration covers every other app too, since HyperOS drops their alerts the same way.
-     */
+    /** Xiaomi's push service posts for other apps; only SystemUI knows whose switches apply. */
+    private static final String PUSH_PROXY = "com.xiaomi.xmsf";
+
+    /** Whether the app's notifications alert as on stock Android. Allowed or not, every app can. */
     public boolean alwaysAlerts(String packageName) {
-        return packageName != null && (allowList.contains(packageName)
-                ? appOption(ConfigSchema.KEY_ALWAYS_ALERT, packageName)
-                : Boolean.TRUE.equals(options.get(ConfigSchema.KEY_LONG_VIBRATION)));
+        return packageName != null && !PUSH_PROXY.equals(packageName)
+                && appOption(ConfigSchema.KEY_ALWAYS_ALERT, packageName);
     }
 
     public boolean appOption(String option, String packageName) {

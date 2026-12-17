@@ -12,10 +12,7 @@ public final class ConfigSchema {
     public static final String KEY_SLEEP_MODE_KEEP_DATA = "sleepModeKeepMobileData";
     /** Run the Greeze freezer with its international (global ROM) policy instead of the CN one. Needs a reboot. */
     public static final String KEY_GREEZE_GLOBAL_POLICY = "greezeGlobalPolicy";
-    /**
-     * No alert of an allowed app is lost or cut off: not when locked and hidden on the lock screen, folded as
-     * unimportant, not drawn by SystemUI, or updated while it sounds.
-     */
+    /** Every app's notifications alert as on stock Android instead of by HyperOS's rules. */
     public static final String KEY_ALWAYS_ALERT = "alwaysAlert";
     /** Channels of allowed apps the user never set are shown on the lock screen (China ROM hides them). */
     public static final String KEY_SHOW_ON_LOCK_SCREEN = "showOnLockScreen";

@@ -1,5 +1,7 @@
 package io.github.kenanjkm.hyperfcm.xposed;
 
+import android.media.AudioAttributes;
+
 import java.lang.reflect.Method;
 
 import io.github.kenanjkm.hyperfcm.libxposed.XC_MethodHook;
@@ -44,6 +46,13 @@ public class KeepAlertOnUpdate extends XposedModule {
         return (int) XposedHelpers.getObjectField(notification, "flags");
     }
 
+    /** A call's ringtone has to stop at the update that says it was answered, even if it does not loop. */
+    private static boolean ringsLikeACall(Object record) {
+        AudioAttributes attributes = (AudioAttributes) XposedHelpers.callMethod(record, "getAudioAttributes");
+        return AlertUpdateGuard.isLooping(flagsOf(record))
+                || attributes != null && attributes.getUsage() == AudioAttributes.USAGE_NOTIFICATION_RINGTONE;
+    }
+
     private static String packageOf(Object record) {
         return (String) XposedHelpers.callMethod(XposedHelpers.callMethod(record, "getSbn"), "getPackageName");
     }
@@ -65,7 +74,7 @@ public class KeepAlertOnUpdate extends XposedModule {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 if (Boolean.TRUE.equals(param.getResult())) {
-                    soundLooping = AlertUpdateGuard.isLooping(flagsOf(param.args[0]));
+                    soundLooping = ringsLikeACall(param.args[0]);
                 }
             }
         });
@@ -73,7 +82,7 @@ public class KeepAlertOnUpdate extends XposedModule {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 if (Boolean.TRUE.equals(param.getResult())) {
-                    vibrationLooping = AlertUpdateGuard.isLooping(flagsOf(param.args[0]));
+                    vibrationLooping = ringsLikeACall(param.args[0]);
                 }
             }
         });

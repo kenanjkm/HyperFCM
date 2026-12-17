@@ -38,8 +38,8 @@
     <string name="auto_allow_summary">新安装的推送应用会被唤醒</string>
     <string name="keep_notif_title">应用被停止时保留通知</string>
     <string name="keep_notif_summary">例如清理最近任务后</string>
-    <string name="always_alert_title">完整播放每条通知声音</string>
-    <string name="always_alert_summary">修复被 HyperOS 丢失或中断的提示音。您关闭或静音的通知保持不变。可为每个应用单独设置。</string>
+    <string name="always_alert_title">像原生 Android 一样提醒</string>
+    <string name="always_alert_summary">通知到达时，对所有应用执行被 HyperOS 跳过的 Android 原生提示音步骤，不受延迟、折叠或锁屏规则影响。您关闭的内容保持关闭。应用列表中显示的应用可单独设置。</string>
     <string name="lock_screen_title">在锁屏上显示</string>
     <string name="lock_screen_summary">国行 ROM 会在锁屏隐藏许多应用。可为每个应用单独设置。</string>
     <string name="greeze_group">冻结与内存</string>
@@ -107,7 +107,7 @@
     <string name="no_push_yet">开机后没有推送</string>
     <string name="app_wake_title">推送时唤醒</string>
     <string name="lock_screen_app_summary">您自行隐藏的渠道仍保持隐藏</string>
-    <string name="always_alert_app_summary">您设为静音的渠道仍保持静音</string>
+    <string name="always_alert_app_summary">您关闭的内容保持关闭</string>
     <string name="protect_app_title">不冻结也不关闭</string>
     <string name="protect_app_summary">会增加耗电</string>
     <string name="system_notification_settings">系统通知设置</string>
@@ -122,7 +122,7 @@
     <string name="hook_pop_up">悬浮通知</string>
     <string name="hook_floating_window">小窗</string>
     <string name="long_vibration_title">长振动</string>
-    <string name="long_vibration_summary">会发出声音的每条通知都会振动约 2.5 秒，未加入列表的应用也不会丢失声音和振动。您已关闭的通知不会振动。需要在系统设置中开启响铃时振动。</string>
+    <string name="long_vibration_summary">会发出声音的每条通知都会振动约 2.5 秒。您已关闭的通知不会振动。需要在系统设置中开启响铃时振动。</string>
     <string name="reply_box_title">小米回复框</string>
     <string name="reply_box_summary">用于在所有应用的通知中直接回复</string>
     <string name="hook_reply_box">回复框</string>

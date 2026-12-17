@@ -38,8 +38,8 @@
     <string name="auto_allow_summary">Push kullanan yeni uygulamalar uyandırılır</string>
     <string name="keep_notif_title">Uygulama durdurulunca bildirimleri koru</string>
     <string name="keep_notif_summary">Örneğin son uygulamaları temizleyince</string>
-    <string name="always_alert_title">Sesler eksiksiz çalsın</string>
-    <string name="always_alert_summary">HyperOS\'un kaybettiği veya yarıda kestiği sesleri düzeltir. Kapattığınız ya da susturduğunuz bildirimler öyle kalır. Her uygulama için ayrı seçebilirsiniz.</string>
+    <string name="always_alert_title">Normal Android gibi çalsın</string>
+    <string name="always_alert_summary">HyperOS\'un atladığı Android ses adımını, bildirim geldiği anda tüm uygulamalarda çalıştırır. Gecikme, katlama ve kilit ekranı kuralları sesi susturamaz. Kapattıklarınız kapalı kalır. Uygulama listesinde görünenler için ayrı seçebilirsiniz.</string>
     <string name="lock_screen_title">Kilit ekranında göster</string>
     <string name="lock_screen_summary">Çin ROM\'u birçok uygulamayı orada gizler. Her uygulama için ayrı seçebilirsiniz.</string>
     <string name="greeze_group">Dondurucu ve bellek</string>
@@ -107,7 +107,7 @@
     <string name="no_push_yet">Telefon açıldığından beri push yok</string>
     <string name="app_wake_title">Push ile uyandır</string>
     <string name="lock_screen_app_summary">Kendi gizlediğiniz kanallar gizli kalır</string>
-    <string name="always_alert_app_summary">Kendi susturduğunuz kanallar sessiz kalır</string>
+    <string name="always_alert_app_summary">Kapattıklarınız kapalı kalır</string>
     <string name="protect_app_title">Arka planda açık tut</string>
     <string name="protect_app_summary">HyperOS dondurmaz ve kapatmaz; daha fazla pil harcar</string>
     <string name="system_notification_settings">Sistem bildirim ayarları</string>
@@ -122,7 +122,7 @@
     <string name="hook_pop_up">Açılır bildirim</string>
     <string name="hook_floating_window">Yüzen pencere</string>
     <string name="long_vibration_title">Uzun titreşim</string>
-    <string name="long_vibration_summary">Ses çıkaran her bildirim yaklaşık 2,5 saniye titretir. Listenizde olmayan uygulamaların ses ve titreşimi de kaybolmaz. Kapattığınız bildirimler titretmez. Sistem ayarlarında zil açıkken titreşim açık olmalı.</string>
+    <string name="long_vibration_summary">Ses çıkaran her bildirim yaklaşık 2,5 saniye titretir. Kapattığınız bildirimler titretmez. Sistem ayarlarında zil açıkken titreşim açık olmalı.</string>
     <string name="reply_box_title">Xiaomi yanıt kutusu</string>
     <string name="reply_box_summary">Tüm uygulamaların bildirimlerinden yanıt yazarken</string>
     <string name="hook_reply_box">Yanıt kutusu</string>
