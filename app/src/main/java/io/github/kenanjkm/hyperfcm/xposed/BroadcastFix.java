@@ -10,8 +10,8 @@ import io.github.kenanjkm.hyperfcm.libxposed.XC_MethodHook;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedBridge;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedHelpers;
 
-import io.github.kenanjkm.hyperfcm.util.IceboxUtils;
 import io.github.kenanjkm.hyperfcm.util.FcmTrust;
+import io.github.kenanjkm.hyperfcm.util.HookStatus;
 
 public class BroadcastFix extends XposedModule {
     public BroadcastFix(ClassLoader classLoader) {
@@ -188,17 +188,8 @@ public class BroadcastFix extends XposedModule {
                     if (!allowed || intent == null || !FcmTrust.matches(intent.getAction(), target)) return;
                     if (entry) {
                         printLog("FCM trusted sender: uid=" + callerUid + ", target=" + target, true);
+                        HookStatus.recordPush(target);
                         int targetUid = DeliveryWindow.begin(target);
-                        if (getBooleanConfig("includeIceBoxDisableApp", false)
-                                && !IceboxUtils.isAppEnabled(context, target)) {
-                            // Activation uses the module's SDK permission and finishes before dispatch.
-                            // Wait is bounded; no original Binder call is retained or replayed.
-                            if (!IceboxUtils.activateBeforeDelivery(context, target)) {
-                                logOnce("Ice Box activation failed or timed out: " + target);
-                            }
-                            // Activation may wait; refresh attribution after that wait.
-                            targetUid = DeliveryWindow.begin(target);
-                        }
                         // Thaw the target in Greeze before the broadcast is dispatched.
                         HyperOsFix.thaw(targetUid);
                     }

@@ -57,6 +57,13 @@ public final class HookStatus {
     private static final ConcurrentHashMap<String, Counter> COUNTERS = new ConcurrentHashMap<>();
     private static final ThreadLocal<String> GROUP = new ThreadLocal<>();
     private static volatile boolean safeMode;
+    /** Pushes per app since boot, in memory only. */
+    private static final ConcurrentHashMap<String, Counter> PUSHES = new ConcurrentHashMap<>();
+
+    /** Counts one push GMS handed to an allowed app. Runs on the broadcast's own thread; no I/O. */
+    public static void recordPush(String packageName) {
+        if (packageName != null) PUSHES.computeIfAbsent(packageName, key -> new Counter()).hit();
+    }
 
     public static void setSafeMode(boolean enabled) { safeMode = enabled; }
 
@@ -99,7 +106,16 @@ public final class HookStatus {
         JSONObject json = new JSONObject();
         try {
             json.put("source", source).put("time", now).put("bootTime", bootTime)
-                    .put("safeMode", safeMode).put("hooks", hooks);
+                    .put("safeMode", safeMode).put("hooks", hooks)
+                    .put("version", io.github.kenanjkm.hyperfcm.BuildConfig.VERSION_NAME);
+            if (SOURCE_SYSTEM.equals(source)) {
+                JSONArray pushes = new JSONArray();
+                for (java.util.Map.Entry<String, Counter> entry : PUSHES.entrySet()) {
+                    pushes.put(new JSONObject().put("pkg", entry.getKey())
+                            .put("count", entry.getValue().calls.get()).put("last", entry.getValue().last));
+                }
+                json.put("pushes", pushes);
+            }
         } catch (Exception ignored) { }
         return json;
     }
@@ -128,12 +144,24 @@ public final class HookStatus {
         }
     }
 
+    /** Pushes one app received since boot. */
+    public static final class Push {
+        public final String packageName; public final long count; public final long last;
+        Push(String packageName, long count, long last) {
+            this.packageName = packageName; this.count = count; this.last = last;
+        }
+    }
+
     /** Parsed view for the UI. */
     public static final class Snapshot {
         public final String source;
         public final long time;
         public final long bootTime;
         public final boolean safeMode;
+        /** Module version the hooks run; empty for reports written before 1.1.0. */
+        public final String version;
+        /** Most recent first. */
+        public final List<Push> pushes = new ArrayList<>();
         public final List<Hook> hooks = new ArrayList<>();
 
         public Snapshot(JSONObject json) {
@@ -141,6 +169,14 @@ public final class HookStatus {
             time = json.optLong("time", 0);
             bootTime = json.optLong("bootTime", 0);
             safeMode = json.optBoolean("safeMode", false);
+            version = json.optString("version", "");
+            JSONArray received = json.optJSONArray("pushes");
+            for (int i = 0; received != null && i < received.length(); i++) {
+                JSONObject push = received.optJSONObject(i);
+                if (push == null) continue;
+                pushes.add(new Push(push.optString("pkg"), push.optLong("count", 0), push.optLong("last", 0)));
+            }
+            pushes.sort((a, b) -> Long.compare(b.last, a.last));
             JSONArray array = json.optJSONArray("hooks");
             for (int i = 0; array != null && i < array.length(); i++) {
                 JSONObject hook = array.optJSONObject(i);

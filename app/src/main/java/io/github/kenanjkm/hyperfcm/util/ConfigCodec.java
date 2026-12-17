@@ -30,6 +30,10 @@ public final class ConfigCodec {
             values.put(ConfigSchema.KEY_PROTECTED_APPS,
                     readStringSet(json.getJSONArray(ConfigSchema.KEY_PROTECTED_APPS)));
         }
+        if (json.has(ConfigSchema.KEY_APP_OPTIONS)) {
+            values.put(ConfigSchema.KEY_APP_OPTIONS,
+                    readStringSet(json.getJSONArray(ConfigSchema.KEY_APP_OPTIONS)));
+        }
         for (String key : ConfigSchema.OPTIONS) if (json.has(key)) values.put(key, json.get(key));
         return new ConfigSnapshot(values);
     }

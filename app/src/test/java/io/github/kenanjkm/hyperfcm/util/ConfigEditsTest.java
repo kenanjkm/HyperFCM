@@ -33,9 +33,21 @@ public class ConfigEditsTest {
 
     @Test public void staleUiSnapshotDoesNotOverwriteAnUnrelatedOption() throws Exception {
         JSONObject previous = config();
-        JSONObject current = config().put("includeIceBoxDisableApp", true);
+        JSONObject current = config().put("xiaomiReplyBox", true);
         JSONObject merged = ConfigEdits.merge(current, previous, config("target"));
-        assertTrue(merged.getBoolean("includeIceBoxDisableApp"));
+        assertTrue(merged.getBoolean("xiaomiReplyBox"));
+    }
+
+    @Test public void optionsOfOlderVersionsAreIgnoredAndRemoved() throws Exception {
+        JSONObject old = config("target").put("includeIceBoxDisableApp", true)
+                .put("keepGmsAwake", false).put("keepAlertOnUpdate", true).put("alwaysAlert", true);
+        assertTrue(ConfigCodec.fromJson(old).options.get("alwaysAlert"));
+        JSONObject merged = ConfigEdits.merge(old, config("target"), config("target", "second"));
+        for (String key : ConfigSchema.RETIRED_KEYS) {
+            assertFalse(key, ConfigSchema.OPTIONS.contains(key));
+            assertFalse(key, merged.has(key));
+        }
+        assertTrue(merged.getBoolean("alwaysAlert"));
     }
 
     @Test public void revisionAlwaysMovesForwardAndOverflowIsRejected() {

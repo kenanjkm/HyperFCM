@@ -12,7 +12,6 @@ import io.github.kenanjkm.hyperfcm.util.ConfigFile;
 import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
 import io.github.kenanjkm.hyperfcm.util.ConfigCodec;
 import io.github.kenanjkm.hyperfcm.util.ConfigSnapshot;
-import io.github.kenanjkm.hyperfcm.util.IceboxUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -50,6 +49,7 @@ public class ConfigProvider extends ContentProvider {
                 data.addRow(new Object[]{key, snapshot.options.get(key) ? "1" : "0"});
             for (String name : snapshot.allowList) data.addRow(new Object[]{"allowList", name});
             for (String name : snapshot.protectedApps) data.addRow(new Object[]{ConfigSchema.KEY_PROTECTED_APPS, name});
+            for (String entry : snapshot.appOptions) data.addRow(new Object[]{ConfigSchema.KEY_APP_OPTIONS, entry});
         } catch (Exception error) { android.util.Log.w("HyperFCM", "Config file unavailable", error); }
         return data;
     }
@@ -92,26 +92,6 @@ public class ConfigProvider extends ContentProvider {
                 result.putBoolean("ok", true);
                 HookAlert.update(getContext(), snapshot);
             } catch (Exception error) { android.util.Log.w("HyperFCM", "Hook status write failed", error); }
-            finally { Binder.restoreCallingIdentity(identity); }
-            return result;
-        }
-        if ("activateFrozenApp".equals(method)) {
-            if (Binder.getCallingUid() != Process.SYSTEM_UID || arg == null) throw new SecurityException("Invalid activation request");
-            Bundle result = new Bundle();
-            long deadline = extras == null ? 0 : extras.getLong("deadline", 0);
-            long now = android.os.SystemClock.elapsedRealtime();
-            if (!io.github.kenanjkm.hyperfcm.util.ActivationDeadline.isValid(deadline, now)) return result;
-            long identity = Binder.clearCallingIdentity();
-            try {
-                JSONObject config = ConfigFile.read(getContext());
-                if (!config.optBoolean("includeIceBoxDisableApp", false)) return result;
-                JSONArray allowed = config.getJSONArray("allowList");
-                boolean permitted = false;
-                for (int i = 0; i < allowed.length(); i++) if (arg.equals(allowed.getString(i))) permitted = true;
-                if (!permitted) return result;
-                IceboxUtils.activeAppBeforeDeadline(getContext(), arg, deadline);
-                result.putBoolean("enabled", IceboxUtils.isAppEnabled(getContext(), arg));
-            } catch (Exception error) { android.util.Log.w("HyperFCM", "Frozen app activation failed", error); }
             finally { Binder.restoreCallingIdentity(identity); }
             return result;
         }

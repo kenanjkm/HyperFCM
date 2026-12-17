@@ -12,6 +12,7 @@ public final class ConfigSnapshot {
     public final Set<String> allowList;
     public final Set<String> installEvents;
     public final Set<String> protectedApps;
+    public final Set<String> appOptions;
     public final Map<String, Boolean> options;
 
     public ConfigSnapshot(Map<String, ?> values) {
@@ -21,6 +22,7 @@ public final class ConfigSnapshot {
         allowList = readStringSet(values, "allowList");
         installEvents = readStringSet(values, ConfigSchema.KEY_INSTALL_EVENTS);
         protectedApps = readStringSet(values, ConfigSchema.KEY_PROTECTED_APPS);
+        appOptions = readStringSet(values, ConfigSchema.KEY_APP_OPTIONS);
         Map<String, Boolean> flags = new HashMap<>();
         for (String key : ConfigSchema.OPTIONS) {
             Object value = values.get(key);
@@ -36,12 +38,31 @@ public final class ConfigSnapshot {
                 || !Long.valueOf(revision).equals(values.get("revision"))
                 || !allowList.equals(values.get("allowList"))
                 || !installEvents.equals(values.get(ConfigSchema.KEY_INSTALL_EVENTS))) return false;
-        // Older stores have no protectedApps key; that is the same as an empty set.
-        Object storedProtected = values.get(ConfigSchema.KEY_PROTECTED_APPS);
-        if (!protectedApps.equals(storedProtected == null ? Collections.emptySet() : storedProtected)) return false;
+        // Older stores lack these keys; that is the same as an empty set.
+        if (!matchesSet(protectedApps, values.get(ConfigSchema.KEY_PROTECTED_APPS))
+                || !matchesSet(appOptions, values.get(ConfigSchema.KEY_APP_OPTIONS))) return false;
         for (String key : ConfigSchema.OPTIONS)
             if (!options.get(key).equals(values.get(key))) return false;
         return Collections.disjoint(values.keySet(), ConfigSchema.RETIRED_KEYS);
+    }
+
+    private static boolean matchesSet(Set<String> expected, Object stored) {
+        return expected.equals(stored == null ? Collections.emptySet() : stored);
+    }
+
+    /** Value of a per-app option: the app's own choice, else the global switch. */
+    /** Xiaomi's push service posts for other apps; only SystemUI knows whose switches apply. */
+    private static final String PUSH_PROXY = "com.xiaomi.xmsf";
+
+    /** Whether the app's notifications alert as on stock Android. Allowed or not, every app can. */
+    public boolean alwaysAlerts(String packageName) {
+        return packageName != null && !PUSH_PROXY.equals(packageName)
+                && appOption(ConfigSchema.KEY_ALWAYS_ALERT, packageName);
+    }
+
+    public boolean appOption(String option, String packageName) {
+        Boolean choice = AppOptions.choice(appOptions, option, packageName);
+        return choice != null ? choice : Boolean.TRUE.equals(options.get(option));
     }
 
     private static Set<String> readStringSet(Map<String, ?> values, String key) {

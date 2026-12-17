@@ -62,31 +62,31 @@ public class ConfigSnapshotTest {
     }
     @Test public void optionsKeepDefaultsAndRespectOverrides() {
         ConfigSnapshot defaults = new ConfigSnapshot(Collections.emptyMap());
-        assertTrue(defaults.options.get("keepGmsAwake"));
+        assertTrue(defaults.options.get("autoAllowNewApps"));
         assertFalse(defaults.options.get("greezeGlobalPolicy"));
         Map<String, Object> values = new HashMap<>();
-        values.put("keepGmsAwake", false);
+        values.put("autoAllowNewApps", false);
         values.put("greezeGlobalPolicy", true);
         ConfigSnapshot custom = new ConfigSnapshot(values);
-        assertFalse(custom.options.get("keepGmsAwake"));
+        assertFalse(custom.options.get("autoAllowNewApps"));
         assertTrue(custom.options.get("greezeGlobalPolicy"));
-        values.put("keepGmsAwake", "true");
+        values.put("autoAllowNewApps", "true");
         assertThrows(IllegalArgumentException.class, () -> new ConfigSnapshot(values));
     }
     @Test public void missingOptionsUseSafeDefaults() {
         ConfigSnapshot snapshot = new ConfigSnapshot(Collections.emptyMap());
         assertTrue(snapshot.allowList.isEmpty());
         assertFalse(snapshot.options.get("disableAutoCleanNotification"));
-        assertFalse(snapshot.options.get("includeIceBoxDisableApp"));
+        assertFalse(snapshot.options.get("xiaomiReplyBox"));
     }
     @Test public void snapshotDoesNotShareMutableState() {
         Set<String> packages = new HashSet<>(Collections.singleton("target"));
         Map<String, Object> values = new HashMap<>();
-        values.put("allowList", packages); values.put("includeIceBoxDisableApp", true);
+        values.put("allowList", packages); values.put("xiaomiReplyBox", true);
         ConfigSnapshot snapshot = new ConfigSnapshot(values);
-        packages.clear(); values.put("includeIceBoxDisableApp", false);
+        packages.clear(); values.put("xiaomiReplyBox", false);
         assertTrue(snapshot.allowList.contains("target"));
-        assertTrue(snapshot.options.get("includeIceBoxDisableApp"));
+        assertTrue(snapshot.options.get("xiaomiReplyBox"));
         assertThrows(UnsupportedOperationException.class, () -> snapshot.allowList.add("evil"));
         assertThrows(UnsupportedOperationException.class, () -> snapshot.options.put("disableAutoCleanNotification", true));
     }
@@ -94,6 +94,22 @@ public class ConfigSnapshotTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new ConfigSnapshot(Collections.singletonMap("allowList", "not a set")));
         assertThrows(IllegalArgumentException.class,
-                () -> new ConfigSnapshot(Collections.singletonMap("includeIceBoxDisableApp", "true")));
+                () -> new ConfigSnapshot(Collections.singletonMap("xiaomiReplyBox", "true")));
+    }
+
+    @Test
+    public void everyAppAlertsLikeStockAndroidExceptTheOnesTheUserExcluded() {
+        java.util.Map<String, Object> values = new java.util.HashMap<>();
+        values.put("allowList", java.util.Set.of("listed"));
+        org.junit.Assert.assertFalse(new ConfigSnapshot(values).alwaysAlerts("listed"));
+        values.put(ConfigSchema.KEY_ALWAYS_ALERT, true);
+        values.put(ConfigSchema.KEY_APP_OPTIONS,
+                AppOptions.with(java.util.Set.of(), ConfigSchema.KEY_ALWAYS_ALERT, "excluded", false));
+        ConfigSnapshot on = new ConfigSnapshot(values);
+        org.junit.Assert.assertTrue(on.alwaysAlerts("listed"));
+        org.junit.Assert.assertTrue(on.alwaysAlerts("other"));
+        org.junit.Assert.assertFalse(on.alwaysAlerts("excluded"));
+        org.junit.Assert.assertFalse("posts for other apps", on.alwaysAlerts("com.xiaomi.xmsf"));
+        org.junit.Assert.assertFalse(on.alwaysAlerts(null));
     }
 }

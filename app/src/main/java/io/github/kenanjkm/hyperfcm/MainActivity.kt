@@ -1,5 +1,6 @@
 package io.github.kenanjkm.hyperfcm
 
+import io.github.kenanjkm.hyperfcm.util.AppOptions
 import io.github.kenanjkm.hyperfcm.util.ConfigSchema.*
 import io.github.kenanjkm.hyperfcm.util.ConfigSnapshot
 import io.github.kenanjkm.hyperfcm.util.ConfigCodec
@@ -27,15 +28,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.kenanjkm.hyperfcm.ui.HyperFcmApp
 import io.github.kenanjkm.hyperfcm.ui.HyperFcmTheme
 import io.github.kenanjkm.hyperfcm.util.HookStatus
-import io.github.kenanjkm.hyperfcm.util.IceboxUtils
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import kotlinx.coroutines.Dispatchers
@@ -61,22 +59,37 @@ private const val PROJECT_URL = "https://github.com/kenanjkm/HyperFCM"
 data class ModuleConfig(
     val allowedPackages: Set<String> = emptySet(),
     val disableAutoCleanNotification: Boolean = false,
-    val keepAlertOnUpdate: Boolean = defaultValue(KEY_KEEP_ALERT_ON_UPDATE),
     val alwaysAlert: Boolean = defaultValue(KEY_ALWAYS_ALERT),
     val showOnLockScreen: Boolean = defaultValue(KEY_SHOW_ON_LOCK_SCREEN),
-    val includeIceBoxDisabledApps: Boolean = false,
-    val keepGmsAwake: Boolean = defaultValue(KEY_KEEP_GMS_AWAKE),
+    val popUp: Boolean = defaultValue(KEY_POP_UP),
+    val xiaomiReplyBox: Boolean = defaultValue(KEY_REPLY_BOX),
+    val longVibration: Boolean = defaultValue(KEY_LONG_VIBRATION),
     val autoAllowNewApps: Boolean = defaultValue(KEY_AUTO_ALLOW_NEW_APPS),
     val sleepModeKeepMobileData: Boolean = defaultValue(KEY_SLEEP_MODE_KEEP_DATA),
     val greezeGlobalPolicy: Boolean = defaultValue(KEY_GREEZE_GLOBAL_POLICY),
     val installEvents: Set<String> = emptySet(),
-    val protectedApps: Set<String> = emptySet()
-)
+    val protectedApps: Set<String> = emptySet(),
+    val appOptions: Set<String> = emptySet()
+) {
+    /** The app's own choice for a per-app option, else the global switch. */
+    fun appOption(option: String, packageName: String): Boolean =
+        AppOptions.choice(appOptions, option, packageName) ?: when (option) {
+            KEY_ALWAYS_ALERT -> alwaysAlert
+            KEY_SHOW_ON_LOCK_SCREEN -> showOnLockScreen
+            KEY_POP_UP -> popUp
+            else -> false
+        }
+
+    fun withAppOption(option: String, packageName: String, on: Boolean): ModuleConfig =
+        copy(appOptions = AppOptions.with(appOptions, option, packageName, on))
+}
 
 data class InstalledApp(
     val packageName: String,
     val label: String,
-    val icon: Bitmap
+    val icon: Bitmap,
+    /** False for an app that is only listed because it is protected or allowed. */
+    val hasFcm: Boolean
 )
 
 enum class ConfigSource {
@@ -88,11 +101,23 @@ enum class ConfigSource {
 /** One hook group as reported by a hooked process. [calls] is negative when the group has no method hooks. */
 data class HookEntry(val name: String, val ok: Boolean, val detail: String, val calls: Long, val last: Long)
 
+/** Pushes an allowed app received since boot. */
+data class PushEntry(val packageName: String, val count: Long, val last: Long)
+
 /**
  * Hook results of the current (or last reported) boot: system_server's groups followed by
  * PowerKeeper's. Null until system_server reports for the first time.
  */
-data class HookReport(val time: Long, val bootTime: Long, val safeMode: Boolean, val hooks: List<HookEntry>) {
+data class HookReport(
+    val time: Long,
+    val bootTime: Long,
+    val safeMode: Boolean,
+    /** Module version the hooks run; differs from the installed app until the next reboot. */
+    val version: String,
+    val hooks: List<HookEntry>,
+    /** Pushes since boot, most recent first. */
+    val pushes: List<PushEntry> = emptyList()
+) {
     val okCount: Int get() = hooks.count { it.ok }
 
     /** True when the report belongs to the running boot (bootTime matches within tolerance). */
@@ -104,7 +129,7 @@ data class HookReport(val time: Long, val bootTime: Long, val safeMode: Boolean,
      * the hook is installed but never reached (for example inlined away by a system update).
      */
     fun silent(): List<HookEntry> =
-        if (!currentBoot || time - bootTime < 10 * 60_000L) emptyList()
+        if (time - bootTime < 10 * 60_000L) emptyList()
         else hooks.filter { it.ok && it.calls == 0L && it.name in ALWAYS_BUSY }
 
     private companion object {
@@ -170,17 +195,10 @@ class MainActivity : ComponentActivity() {
     private var partialSaveWarned = false
     private var installedApps = androidx.compose.runtime.mutableStateOf<List<InstalledApp>>(emptyList())
     private var appsLoadingJob: Job? = null
-    private var launcherIconHidden = androidx.compose.runtime.mutableStateOf(false)
-    /** Bumped when the app-list permission changes, so open lists reload. */
-    private val appListGeneration = androidx.compose.runtime.mutableIntStateOf(0)
-    private val launcherAliasComponent by lazy {
-        ComponentName(packageName, "$packageName.LauncherAlias")
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        launcherIconHidden.value = packageManager.getComponentEnabledSetting(launcherAliasComponent) ==
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        restoreLauncherIcon()
         val darkMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
         enableEdgeToEdge(
@@ -220,15 +238,14 @@ class MainActivity : ComponentActivity() {
                     state = uiState.value,
                     apps = installedApps.value,
                     versionName = BuildConfig.VERSION_NAME,
-                    launcherIconHidden = launcherIconHidden.value,
                     onConfigChange = ::updateConfig,
-                    onLauncherIconHiddenChange = ::setLauncherIconHidden,
                     onOpenDiagnostics = ::openGmsDiagnostics,
                     onOpenProject = ::openProjectPage,
                     onReloadApps = ::loadInstalledApps,
-                    appListGeneration = appListGeneration.intValue,
                     onRefreshStatus = ::requestHookStatus,
-                    onLeaveSafeMode = ::leaveSafeMode
+                    onLeaveSafeMode = ::leaveSafeMode,
+                    onOpenNotificationSettings = ::openNotificationSettings,
+                    onShareReport = ::shareReport
                 )
             }
         }
@@ -236,8 +253,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        launcherIconHidden.value = packageManager.getComponentEnabledSetting(launcherAliasComponent) ==
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         loadInstalledApps()
         requestHookStatus()
     }
@@ -265,7 +280,8 @@ class MainActivity : ComponentActivity() {
                         ?.takeIf { kotlin.math.abs(it.bootTime - system.bootTime) < 60_000L }
                     val hooks = (system.hooks + powerKeeper?.hooks.orEmpty() + systemUi?.hooks.orEmpty())
                         .map { HookEntry(it.name, it.ok, it.detail, it.calls, it.last) }
-                    HookReport(system.time, system.bootTime, system.safeMode, hooks)
+                    HookReport(system.time, system.bootTime, system.safeMode, system.version, hooks,
+                        system.pushes.map { PushEntry(it.packageName, it.count, it.last) })
                 }.getOrNull()
             }
             uiState.value = uiState.value.copy(hookReport = report)
@@ -298,18 +314,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun setLauncherIconHidden(hidden: Boolean) {
+    /** Up to 1.4.0 the launcher icon could be hidden; bring it back, as the switch is gone. */
+    private fun restoreLauncherIcon() {
         try {
-            packageManager.setComponentEnabledSetting(
-                launcherAliasComponent,
-                if (hidden) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            launcherIconHidden.value = hidden
+            val alias = ComponentName(packageName, "$packageName.LauncherAlias")
+            if (packageManager.getComponentEnabledSetting(alias) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                packageManager.setComponentEnabledSetting(alias,
+                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+            }
         } catch (error: Throwable) {
-            Toast.makeText(this, getString(R.string.toast_icon_failed), Toast.LENGTH_SHORT).show()
-            Log.e(TAG, "Could not change launcher icon visibility", error)
+            Log.w(TAG, "Could not restore the launcher icon", error)
         }
     }
 
@@ -321,7 +335,6 @@ class MainActivity : ComponentActivity() {
     private fun requestNextPermission(step: Int) {
         if (step <= 0 && requestAppListPermissionIfNeeded()) return
         if (step <= 1 && requestNotificationPermissionIfNeeded()) return
-        if (step <= 2 && uiState.value.config.includeIceBoxDisabledApps) requestIceBoxPermissionIfNeeded()
     }
 
     private fun requestAppListPermissionIfNeeded(): Boolean = try {
@@ -343,7 +356,6 @@ class MainActivity : ComponentActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         when (requestCode) {
             REQUEST_APP_LIST -> {
-                appListGeneration.value++
                 loadInstalledApps(force = true)
                 requestNextPermission(1)
             }
@@ -353,7 +365,6 @@ class MainActivity : ComponentActivity() {
                     getSharedPreferences("ui", MODE_PRIVATE).edit()
                         .putBoolean("notificationPermissionAsked", true).apply()
                 }
-                requestNextPermission(2)
             }
         }
     }
@@ -372,22 +383,6 @@ class MainActivity : ComponentActivity() {
     } catch (error: Throwable) {
         Log.w(TAG, "Notification permission request unavailable", error)
         false
-    }
-
-    private fun requestIceBoxPermissionIfNeeded() {
-        try {
-            if (ContextCompat.checkSelfPermission(this, IceboxUtils.SDK_PERMISSION)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(IceboxUtils.SDK_PERMISSION),
-                    IceboxUtils.REQUEST_CODE
-                )
-            }
-        } catch (error: Throwable) {
-            Log.w(TAG, "Icebox permission request unavailable", error)
-        }
     }
 
     private fun initializeDefaultConfigIfNeeded() {
@@ -463,16 +458,17 @@ class MainActivity : ComponentActivity() {
     private fun configFromSnapshot(snapshot: ConfigSnapshot) = ModuleConfig(
         allowedPackages = snapshot.allowList.toSet(),
         disableAutoCleanNotification = snapshot.options.getValue(KEY_DISABLE_AUTO_CLEAN_NOTIFICATION),
-        keepAlertOnUpdate = snapshot.options.getValue(KEY_KEEP_ALERT_ON_UPDATE),
         alwaysAlert = snapshot.options.getValue(KEY_ALWAYS_ALERT),
         showOnLockScreen = snapshot.options.getValue(KEY_SHOW_ON_LOCK_SCREEN),
-        includeIceBoxDisabledApps = snapshot.options.getValue(KEY_INCLUDE_ICEBOX_DISABLED_APP),
-        keepGmsAwake = snapshot.options.getValue(KEY_KEEP_GMS_AWAKE),
+        popUp = snapshot.options.getValue(KEY_POP_UP),
+        xiaomiReplyBox = snapshot.options.getValue(KEY_REPLY_BOX),
+        longVibration = snapshot.options.getValue(KEY_LONG_VIBRATION),
         autoAllowNewApps = snapshot.options.getValue(KEY_AUTO_ALLOW_NEW_APPS),
         sleepModeKeepMobileData = snapshot.options.getValue(KEY_SLEEP_MODE_KEEP_DATA),
         greezeGlobalPolicy = snapshot.options.getValue(KEY_GREEZE_GLOBAL_POLICY),
         installEvents = snapshot.installEvents.toSet(),
-        protectedApps = snapshot.protectedApps.toSet()
+        protectedApps = snapshot.protectedApps.toSet(),
+        appOptions = snapshot.appOptions.toSet()
     )
 
     private fun configFromJson(json: JSONObject) = configFromSnapshot(ConfigCodec.fromJson(json))
@@ -492,7 +488,6 @@ class MainActivity : ComponentActivity() {
     private fun updateConfig(requested: ModuleConfig) {
         val previous = uiState.value.config
         val config = requested
-        if (config.includeIceBoxDisabledApps && !uiState.value.config.includeIceBoxDisabledApps) requestIceBoxPermissionIfNeeded()
         editGeneration++
         val generation = editGeneration
         latestRevision = maxOf(latestRevision + 1, System.currentTimeMillis())
@@ -520,8 +515,8 @@ class MainActivity : ComponentActivity() {
                     }, previous.toJson(), config.toJson(), revision, System.currentTimeMillis())
             }.onFailure { Log.e(TAG, "Could not prepare configuration save", it) }.getOrNull()
             result?.localFailure?.let { Log.w(TAG, "Local configuration save failed", it) }
-            // Some readers use only one store (PowerKeeper and early boot: remote; install and
-            // Icebox handling: local), so a half save is reported instead of passing silently.
+            // Some readers use only one store (PowerKeeper and early boot: remote; install
+            // handling: local), so a half save is reported instead of passing silently.
             if (result != null && result.localSaved != result.remoteSaved && !partialSaveWarned) {
                 partialSaveWarned = true
                 runOnUiThread {
@@ -564,6 +559,7 @@ class MainActivity : ComponentActivity() {
                     .putStringSet("allowList", snapshot.allowList.toMutableSet())
                     .putStringSet(KEY_INSTALL_EVENTS, snapshot.installEvents.toMutableSet())
                     .putStringSet(KEY_PROTECTED_APPS, snapshot.protectedApps.toMutableSet())
+                    .putStringSet(KEY_APP_OPTIONS, snapshot.appOptions.toMutableSet())
                 RETIRED_KEYS.forEach(editor::remove)
                 snapshot.options.forEach { (key, enabled) -> editor.putBoolean(key, enabled) }
                 editor.commit()
@@ -578,15 +574,16 @@ class MainActivity : ComponentActivity() {
         .put("allowList", JSONArray(allowedPackages.sorted()))
         .put(KEY_INSTALL_EVENTS, JSONArray(installEvents.toList()))
         .put(KEY_PROTECTED_APPS, JSONArray(protectedApps.sorted()))
+        .put(KEY_APP_OPTIONS, JSONArray(appOptions.sorted()))
         .put(KEY_AUTO_ALLOW_NEW_APPS, autoAllowNewApps)
         .put(KEY_SLEEP_MODE_KEEP_DATA, sleepModeKeepMobileData)
         .put(KEY_GREEZE_GLOBAL_POLICY, greezeGlobalPolicy)
         .put(KEY_DISABLE_AUTO_CLEAN_NOTIFICATION, disableAutoCleanNotification)
-        .put(KEY_KEEP_ALERT_ON_UPDATE, keepAlertOnUpdate)
         .put(KEY_ALWAYS_ALERT, alwaysAlert)
         .put(KEY_SHOW_ON_LOCK_SCREEN, showOnLockScreen)
-        .put(KEY_INCLUDE_ICEBOX_DISABLED_APP, includeIceBoxDisabledApps)
-        .put(KEY_KEEP_GMS_AWAKE, keepGmsAwake)
+        .put(KEY_POP_UP, popUp)
+        .put(KEY_REPLY_BOX, xiaomiReplyBox)
+        .put(KEY_LONG_VIBRATION, longVibration)
 
     private fun loadInstalledApps() = loadInstalledApps(force = false)
 
@@ -616,15 +613,18 @@ class MainActivity : ComponentActivity() {
             PackageManager.MATCH_DISABLED_COMPONENTS or
             PackageManager.MATCH_UNINSTALLED_PACKAGES
         val collator = Collator.getInstance(Locale.getDefault())
+        val chosen = uiState.value.config.run { protectedApps + allowedPackages + appOptions.map { it.substringAfter(':') } }
         return packageManager.getInstalledPackages(flags).mapNotNull { packageInfo: PackageInfo ->
-            val receivers = packageInfo.receivers ?: return@mapNotNull null
-            if (!receivers.any(::isFcmReceiver)) return@mapNotNull null
+            val hasFcm = packageInfo.receivers?.any(::isFcmReceiver) == true
+            // A chosen app without FCM is listed too, so the choice can be undone.
+            if (!hasFcm && packageInfo.packageName !in chosen) return@mapNotNull null
             val applicationInfo = packageInfo.applicationInfo ?: return@mapNotNull null
             try {
                 InstalledApp(
                     packageName = packageInfo.packageName,
                     label = applicationInfo.loadLabel(packageManager).toString(),
-                    icon = drawableToBitmap(applicationInfo.loadIcon(packageManager))
+                    icon = drawableToBitmap(applicationInfo.loadIcon(packageManager)),
+                    hasFcm = hasFcm
                 )
             } catch (error: Throwable) {
                 Log.w(TAG, "Skipping ${packageInfo.packageName}", error)
@@ -658,6 +658,36 @@ class MainActivity : ComponentActivity() {
         } catch (error: Throwable) {
             Toast.makeText(this, getString(R.string.toast_diag_failed), Toast.LENGTH_SHORT).show()
             Log.w(TAG, "GMS diagnostics activity unavailable", error)
+        }
+    }
+
+    private fun openNotificationSettings(packageName: String) {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (error: Throwable) {
+            Toast.makeText(this, getString(R.string.toast_settings_failed), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Plain text for a bug report. Names no installed apps. */
+    private fun shareReport() {
+        val report = uiState.value.hookReport
+        val text = buildString {
+            appendLine("HyperFCM ${BuildConfig.VERSION_NAME}")
+            appendLine("${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.VERSION.INCREMENTAL}")
+            appendLine("LSPosed service: ${uiState.value.xposedConnected}")
+            if (report == null) appendLine("No hook report") else {
+                appendLine("Hooks run version: ${report.version.ifEmpty { "unknown" }}, current boot: ${report.currentBoot}, safe mode: ${report.safeMode}")
+                appendLine("Pushes since boot: ${report.pushes.sumOf { it.count }}")
+                report.hooks.forEach { appendLine("${if (it.ok) "OK  " else "FAIL"} ${it.name} calls=${it.calls} ${it.detail}".trimEnd()) }
+            }
+        }
+        try {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, text), null))
+        } catch (error: Throwable) {
+            Log.w(TAG, "Report sharing unavailable", error)
         }
     }
 

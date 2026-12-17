@@ -8,13 +8,16 @@ import io.github.kenanjkm.hyperfcm.libxposed.XposedBridge;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedHelpers;
 import io.github.kenanjkm.hyperfcm.util.BootGuard;
 import io.github.kenanjkm.hyperfcm.util.HookStatus;
+import io.github.kenanjkm.hyperfcm.xposed.AlertOnArrival;
 import io.github.kenanjkm.hyperfcm.xposed.BroadcastFix;
 import io.github.kenanjkm.hyperfcm.xposed.HookInstaller;
 import io.github.kenanjkm.hyperfcm.xposed.HyperOsFix;
 import io.github.kenanjkm.hyperfcm.xposed.KeepAlertOnUpdate;
 import io.github.kenanjkm.hyperfcm.xposed.KeepNotification;
+import io.github.kenanjkm.hyperfcm.xposed.LongVibration;
 import io.github.kenanjkm.hyperfcm.xposed.NewAppInstallReceiver;
 import io.github.kenanjkm.hyperfcm.xposed.PowerKeeperFix;
+import io.github.kenanjkm.hyperfcm.xposed.ReplyBox;
 import io.github.kenanjkm.hyperfcm.xposed.SystemUiAlert;
 import io.github.kenanjkm.hyperfcm.xposed.XposedModule;
 
@@ -42,6 +45,8 @@ public class XposedMain extends io.github.libxposed.api.XposedModule {
             new BroadcastFix(classLoader);
             new KeepNotification(classLoader);
             new KeepAlertOnUpdate(classLoader);
+            new AlertOnArrival(classLoader);
+            new LongVibration(classLoader);
             HookInstaller.install("Install receiver", () -> new NewAppInstallReceiver(classLoader));
             if (XposedHelpers.findClassIfExists("com.miui.server.greeze.GreezeManagerService", classLoader) == null) {
                 HookStatus.record("HyperOS", false, "Greeze not found: this ROM is not HyperOS");
@@ -65,6 +70,7 @@ public class XposedMain extends io.github.libxposed.api.XposedModule {
                 return;
             }
             new SystemUiAlert(param.getClassLoader());
+            new ReplyBox(param.getClassLoader());
             attachApplicationContext();
             return;
         }

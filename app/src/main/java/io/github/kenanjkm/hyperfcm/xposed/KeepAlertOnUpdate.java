@@ -1,12 +1,13 @@
 package io.github.kenanjkm.hyperfcm.xposed;
 
+import android.media.AudioAttributes;
+
 import java.lang.reflect.Method;
 
 import io.github.kenanjkm.hyperfcm.libxposed.XC_MethodHook;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedBridge;
 import io.github.kenanjkm.hyperfcm.libxposed.XposedHelpers;
 import io.github.kenanjkm.hyperfcm.util.AlertUpdateGuard;
-import io.github.kenanjkm.hyperfcm.util.ConfigSchema;
 
 /**
  * Lets a short notification sound or vibration finish when the app updates the notification.
@@ -45,6 +46,13 @@ public class KeepAlertOnUpdate extends XposedModule {
         return (int) XposedHelpers.getObjectField(notification, "flags");
     }
 
+    /** A call's ringtone has to stop at the update that says it was answered, even if it does not loop. */
+    private static boolean ringsLikeACall(Object record) {
+        AudioAttributes attributes = (AudioAttributes) XposedHelpers.callMethod(record, "getAudioAttributes");
+        return AlertUpdateGuard.isLooping(flagsOf(record))
+                || attributes != null && attributes.getUsage() == AudioAttributes.USAGE_NOTIFICATION_RINGTONE;
+    }
+
     private static String packageOf(Object record) {
         return (String) XposedHelpers.callMethod(XposedHelpers.callMethod(record, "getSbn"), "getPackageName");
     }
@@ -66,7 +74,7 @@ public class KeepAlertOnUpdate extends XposedModule {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 if (Boolean.TRUE.equals(param.getResult())) {
-                    soundLooping = AlertUpdateGuard.isLooping(flagsOf(param.args[0]));
+                    soundLooping = ringsLikeACall(param.args[0]);
                 }
             }
         });
@@ -74,7 +82,7 @@ public class KeepAlertOnUpdate extends XposedModule {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 if (Boolean.TRUE.equals(param.getResult())) {
-                    vibrationLooping = AlertUpdateGuard.isLooping(flagsOf(param.args[0]));
+                    vibrationLooping = ringsLikeACall(param.args[0]);
                 }
             }
         });
@@ -82,10 +90,10 @@ public class KeepAlertOnUpdate extends XposedModule {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
                 KEEP.remove();
-                if (!isBootComplete || !getBooleanConfig(ConfigSchema.KEY_KEEP_ALERT_ON_UPDATE, false)) return;
+                if (!isBootComplete) return;
                 Object record = param.args[0];
                 boolean isUpdate = Boolean.TRUE.equals(XposedHelpers.getObjectField(record, "isUpdate"));
-                if (AlertUpdateGuard.guardUpdate(true, isUpdate, isUpdate && targetIsAllow(packageOf(record)))) {
+                if (isUpdate && alwaysAlerts(packageOf(record))) {
                     KEEP.set(Boolean.TRUE);
                 }
             }
